@@ -22,10 +22,11 @@ type Project = {
   quality: string
   status: string
   tech: string[]
-  repo: string
+  repo?: string
   live?: string
   liveLabel?: string
   caseStudy?: string
+  caseStudyLabel?: string
 }
 
 const projects: Project[] = [
@@ -72,6 +73,19 @@ const projects: Project[] = [
     tech: ['React', 'FastAPI', 'Whisper', 'FAISS', 'SQLAlchemy'],
     repo: 'https://github.com/EnmaSantos/kairo',
   },
+  {
+    number: '04', name: '2026 F1 Season Case Study', type: 'Data science storytelling & predictive modeling',
+    summary: 'An editorial data story across all 23 Grands Prix asking who got faster, who stayed consistent, and how Red Bull beat McLaren 485–484.',
+    imageNote: 'Interactive case study visual plotted from the verified 2026 F1 dataset (506 driver-weekends)',
+    problem: 'Raw points tables hide whether a strong finish came from genuine car development, driver execution, Sprint bonuses, or reliability swings.',
+    contribution: 'Built a DuckDB SQL pipeline, Theil–Sen qualifying and Sunday pace trends, 23-round leave-one-GP-out audits, a 7-act Streamlit story app, and an interactive Explorer.',
+    engineering: 'Cross-checked 506 records at 0 diffs against Formula1.com and FastF1; ran a chronological Rounds 9–23 logistic regression backtest comparing grid-only vs. 3-GP form.',
+    quality: 'Pytest suite verifies SQL edge cases (10 numeric DNFs, 14 pit-lane starts), official standings totals, zero future-data leakage, and all 7 Streamlit story chapters.',
+    status: 'Interactive case study live at enmasantos.dev/f1-2026/. Streamlit storytelling app and pipeline reside in a private repository.',
+    tech: ['Python', 'DuckDB', 'Streamlit', 'scikit-learn', 'SciPy', 'Plotly'],
+    live: '/f1-2026/', liveLabel: 'Open interactive case study',
+    caseStudy: '#f1-case-study', caseStudyLabel: 'Read data story',
+  },
 ]
 
 const strengths = [
@@ -108,11 +122,63 @@ function VibePreview() {
   )
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function F1Preview() {
   return (
-    <article className={project.number === '02' ? 'project-card project-card-reversed' : 'project-card'}>
+    <div className="f1-preview" role="img" aria-label="2026 Formula 1 Red Bull vs McLaren cumulative points lead chart and headline metrics">
+      <div className="f1-window">
+        <div className="f1-topline">
+          <span>2026 F1 SEASON STUDY</span>
+          <span>506 RECORDS · 23 GPS</span>
+        </div>
+        <div className="f1-body">
+          <div className="f1-chart-head">
+            <span>RED BULL LEAD VS MCLAREN (PTS)</span>
+            <strong>485 – 484 (+1)</strong>
+          </div>
+          <svg className="f1-spark" viewBox="0 0 340 138" aria-hidden="true">
+            <line x1="12" y1="41" x2="328" y2="41" stroke="#3b5453" strokeDasharray="3 3" strokeWidth="1" />
+            <polyline
+              fill="none"
+              stroke="#5be0b6"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              points="12.0,42.9 26.4,46.7 40.7,69.5 55.1,101.8 69.5,87.5 83.8,84.7 98.2,89.4 112.5,81.8 126.9,88.5 141.3,81.8 155.6,80.9 170.0,113.2 184.4,119.8 198.7,113.2 213.1,81.8 227.5,58.1 241.8,47.6 256.2,41.0 270.5,24.9 284.9,24.9 299.3,32.5 313.6,41.0 328.0,40.0"
+            />
+            <circle cx="184.4" cy="119.8" r="3.8" fill="#f59e0b" />
+            <text x="184.4" y="133" textAnchor="middle" fill="#a5b6b0" fontSize="9">R13 Italy (-83)</text>
+            <circle cx="256.2" cy="41.0" r="3.4" fill="#5be0b6" />
+            <circle cx="270.5" cy="24.9" r="3.8" fill="#5be0b6" />
+            <text x="270.5" y="15" textAnchor="middle" fill="#5be0b6" fontSize="9">R19 (+17)</text>
+            <circle cx="328.0" cy="40.0" r="4" fill="#f4f7f1" />
+            <text x="307" y="57" textAnchor="middle" fill="#f4f7f1" fontSize="9">R23 (+1)</text>
+          </svg>
+          <div className="f1-metrics-row">
+            <div><span>ASTON Q1 GAIN</span><strong>+0.442 pp/10</strong></div>
+            <div><span>RB SUNDAY GAIN</span><strong>+9.55 pts/10</strong></div>
+            <div><span>FORM MODEL BRIER</span><strong>0.1374 vs 0.1570</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  const visual = project.image ? (
+    <a className="project-image-link" href={project.image} target="_blank" rel="noreferrer" aria-label={'View full-size ' + project.name + ' screenshot'}>
+      <img src={project.image} alt={project.imageAlt} loading="lazy" />
+    </a>
+  ) : project.number === '04' ? (
+    <F1Preview />
+  ) : (
+    <VibePreview />
+  )
+  const isReversed = project.number === '02' || project.number === '04'
+  return (
+    <article className={isReversed ? 'project-card project-card-reversed' : 'project-card'}>
       <div className="project-visual">
-        {project.image ? <a className="project-image-link" href={project.image} target="_blank" rel="noreferrer" aria-label={'View full-size ' + project.name + ' screenshot'}><img src={project.image} alt={project.imageAlt} loading="lazy" /></a> : <VibePreview />}
+        {visual}
         <span className="media-note">{project.imageNote}</span>
       </div>
       <div className="project-content">
@@ -128,9 +194,9 @@ function ProjectCard({ project }: { project: Project }) {
         <p className="project-status"><CheckCircle2 size={16} /><span>{project.status}</span></p>
         <ul className="tag-list" aria-label={project.name + ' technologies'}>{project.tech.map((item) => <li key={item}>{item}</li>)}</ul>
         <div className="project-actions">
-          {project.caseStudy && <a href={project.caseStudy}>View UX case study<ArrowUpRight size={16} /></a>}
-          {project.live && <a href={project.live} target="_blank" rel="noreferrer">{project.liveLabel}<ArrowUpRight size={16} /></a>}
-          <a href={project.repo} target="_blank" rel="noreferrer">View source<ArrowUpRight size={16} /></a>
+          {project.caseStudy && <a href={project.caseStudy}>{project.caseStudyLabel ?? 'View UX case study'}<ArrowUpRight size={16} /></a>}
+          {project.live && <a href={project.live} target={project.live.startsWith('/') ? undefined : '_blank'} rel={project.live.startsWith('/') ? undefined : 'noreferrer'}>{project.liveLabel}<ArrowUpRight size={16} /></a>}
+          {project.repo && <a href={project.repo} target="_blank" rel="noreferrer">View source<ArrowUpRight size={16} /></a>}
         </div>
       </div>
     </article>
@@ -262,13 +328,60 @@ function VibeMatchCaseStudy() {
   )
 }
 
+const f1StoryBeats = [
+  { kicker: 'ACT I · DATA TRUTH', stat: '506 records · 0 diffs', detail: 'Verified against Formula1.com and FastF1. Separate SQL flags prevent 10 numeric-position DNFs from skewing finisher counts and surface 14 pit-lane starts.' },
+  { kicker: 'ACT II · PACE ILLUSION', stat: '+0.442 pp/10 vs 7 pts', detail: 'Aston Martin closed the largest Q1 gap (23/23 LOO), yet both drivers moved in lockstep (+0.004 delta) and scored 7 pts. Red Bull led Sundays at +9.55 GP pts/10.' },
+  { kicker: 'ACT III · 485–484 TURN', stat: '-83 pts → +1 pt', detail: 'McLaren built a +34 Sprint edge (54–20). After R15 Baku (McLaren 0 pts), Red Bull surged 144 GP pts across R15–R19 and outscored McLaren 465–430 on Sundays.' },
+  { kicker: 'ACT IV · FORM MODEL', stat: '0.1374 vs 0.1570 Brier', detail: 'Chronological Rounds 9–23 backtest beats grid-only logistic regression in 12 of 15 weekends, led by penalty-shuffled Brazil (-0.1120).' },
+]
+
+function F1CaseStudy() {
+  return (
+    <article className="project-case-study" id="f1-case-study" aria-labelledby="f1-case-title">
+      <div className="project-case-heading">
+        <div>
+          <span className="section-number">04 / 2026 F1 SEASON DATA STORY</span>
+          <h3 id="f1-case-title">Separating car pace, consistency, and a 1-point finish.</h3>
+        </div>
+        <p>
+          Designed as an end-to-end data journalism case study with a 7-act Streamlit story app and an offline-capable
+          interactive explorer. Every headline ranking passed 23-round leave-one-GP-out stability checks before interpretation.
+        </p>
+      </div>
+
+      <div className="f1-story-rail" aria-label="Four narrative acts from the 2026 F1 case study">
+        {f1StoryBeats.map((beat) => (
+          <div className="f1-story-card" key={beat.kicker}>
+            <span>{beat.kicker}</span>
+            <strong>{beat.stat}</strong>
+            <p>{beat.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="design-decisions">
+        <div><span>01 / Measure</span><h4>Robust trend slopes.</h4><p>Theil–Sen median slopes prevent single outliers like Oliver Bearman’s +14.09% Las Vegas Q1 lap from distorting season-long qualifying pace.</p></div>
+        <div><span>02 / Explain</span><h4>Context behind raw IQRs.</h4><p>Nico Hulkenberg led race IQR (1.50), while Valtteri Bottas’s 3.00 IQR masked 11 DNFs in 22 starts—showing why reliability counts sit beside spread.</p></div>
+        <div><span>03 / Predict</span><h4>Chronological backtesting.</h4><p>Expanding-window logistic models trained on Rounds 1–8 and tested across Rounds 9–23 prove 3-GP form helps most when PU penalties scramble the grid.</p></div>
+      </div>
+
+      <div className="design-case-footer">
+        <p><strong>Explore the full case study:</strong> Open the interactive multi-chart report hosted directly at <code>enmasantos.dev/f1-2026/</code>, including all 25 drivers, 11 constructors, and round-by-round model errors.</p>
+        <div className="design-case-links">
+          <a href="/f1-2026/">Open interactive case study <ArrowUpRight size={16} /></a>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 function App() {
   return (
     <div className="site-shell" id="top">
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Enmanuel De Los Santos, back to top"><Terminal size={17} /><span>ENMANUEL.DEV</span></a>
-        <nav aria-label="Primary navigation"><a href="#projects">Work</a><a href="#vibematch-case-study">UX case study</a><a href="#experience">Experience</a><a href="#approach">Approach</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+        <nav aria-label="Primary navigation"><a href="#projects">Work</a><a href="#vibematch-case-study">UX study</a><a href="#f1-case-study">F1 study</a><a href="#experience">Experience</a><a href="#approach">Approach</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
         <a className="resume-link" href={resume} download><Download size={16} /><span>Resume</span></a>
       </header>
       <main id="main">
@@ -287,7 +400,7 @@ function App() {
           </aside>
         </section>
         <section className="strengths-section" aria-labelledby="strengths-title"><div className="section-intro"><span className="section-number">01 / CAPABILITIES</span><h2 id="strengths-title">What I bring to a build</h2></div><div className="strength-grid">{strengths.map((item) => <a className="strength" href={item.href} key={item.title}><span className="strength-icon">{item.icon}</span><h3>{item.title}</h3><p>{item.text}</p><ArrowUpRight className="strength-arrow" size={17} /></a>)}</div></section>
-        <section className="content-section projects-section" id="projects" aria-labelledby="projects-title"><div className="section-intro section-intro-wide"><div><span className="section-number">02 / SELECTED WORK</span><h2 id="projects-title">Software with a purpose.</h2></div><p>Three projects that show interface design, complete application flows, and technical decisions. Each example separates what is implemented from what is still a prototype or needs further verification.</p></div><div className="projects-list">{projects.map((project) => <Fragment key={project.name}><ProjectCard project={project} />{project.name === 'VibeMatch' && <VibeMatchCaseStudy />}</Fragment>)}</div><div className="more-work"><span>MORE WORK TO EXPLORE</span><a href="https://github.com/EnmaSantos/CoachLens" target="_blank" rel="noreferrer">CoachLens <small>Sanitized coaching platform source</small><ArrowUpRight size={16} /></a><a href="https://github.com/EnmaSantos/data-referee" target="_blank" rel="noreferrer">Data Referee <small>Event data quality pipeline</small><ArrowUpRight size={16} /></a></div></section>
+        <section className="content-section projects-section" id="projects" aria-labelledby="projects-title"><div className="section-intro section-intro-wide"><div><span className="section-number">02 / SELECTED WORK</span><h2 id="projects-title">Software with a purpose.</h2></div><p>Four projects that show interface design, complete application flows, and data storytelling. Each example separates what is implemented from what is still a prototype or needs further verification.</p></div><div className="projects-list">{projects.map((project) => <Fragment key={project.name}><ProjectCard project={project} />{project.name === 'VibeMatch' && <VibeMatchCaseStudy />}{project.name === '2026 F1 Season Case Study' && <F1CaseStudy />}</Fragment>)}</div><div className="more-work"><span>MORE WORK TO EXPLORE</span><a href="https://github.com/EnmaSantos/CoachLens" target="_blank" rel="noreferrer">CoachLens <small>Sanitized coaching platform source</small><ArrowUpRight size={16} /></a><a href="https://github.com/EnmaSantos/data-referee" target="_blank" rel="noreferrer">Data Referee <small>Event data quality pipeline</small><ArrowUpRight size={16} /></a></div></section>
         <section className="content-section experience-section" id="experience" aria-labelledby="experience-title"><div className="section-intro section-intro-wide"><div><span className="section-number">03 / EXPERIENCE</span><h2 id="experience-title">Built for real workflows.</h2></div><p>Work in academic operations and a volunteer team, with scope and ownership stated separately.</p></div><div className="experience-grid"><article className="experience-primary"><div className="role-line"><div><span className="role-type">CURRENT ROLE</span><h3>Development Specialist</h3><p>Brigham Young University–Idaho</p></div><span>JAN 2026 – PRESENT</span></div><div className="work-streams"><div><span>01</span><div><h4>Course provisioning</h4><p>Automated setup and review workflows for approximately 375 online courses per semester, generating Trello work for 25 staff members.</p></div></div><div><span>02</span><div><h4>Academic coaching</h4><p>Designed and deployed Canvas-integrated dashboards and audits. The production Coaching Audits platform supports 70+ coaches and 1,500+ students; its <a href="https://github.com/EnmaSantos/CoachLens" target="_blank" rel="noreferrer">public CoachLens mirror</a> uses sanitized data.</p></div></div><div><span>03</span><div><h4>Application delivery</h4><p>Developed React and C# features for an internal inventory and balance-management app, collaborating with a senior developer on architecture, review, and GitHub Actions/Nginx deployment.</p></div></div></div></article><article className="experience-secondary"><span className="role-type">VOLUNTEER / TEAM PROJECT</span><h3>Volunteer Software Analyst</h3><p className="organization">Madison Fire Department <span>APR – JUL 2024</span></p><p>Contributed to an equipment inventory system for 200+ assets. Helped design SQLite records, status tracking, and replacement alerts for 10+ personnel, and reviewed SQL scripts and pull requests with the team.</p></article></div></section>
         <section className="content-section approach-section" id="approach" aria-labelledby="approach-title"><div className="section-intro"><span className="section-number">04 / ENGINEERING APPROACH</span><h2 id="approach-title">Make it work. Understand why.</h2></div><div className="approach-grid"><div className="approach-lead"><p>My recent work connects user-facing flows to APIs and persistence. I check behavior at the boundaries where dates, imports, and browser devices can fail.</p><a href="https://github.com/EnmaSantos/vitality_vista/commit/cd2d78a8ff43dc2c3d8588f0147269a0a4d6680a" target="_blank" rel="noreferrer">See a date-handling correction <ArrowUpRight size={16} /></a></div><div className="approach-details"><div><span>01 / DEBUG</span><p>A VitalityVista change corrected local-date handling across food logging, daily calorie requests, and SQL date comparisons. The linked commit shows the change across those layers.</p></div><div><span>02 / VERIFY</span><p>Its test files exercise barcode camera startup, timeout and cleanup, plus health-import validation. I also review generated code and collaborate through code review in professional work.</p></div></div></div></section>
         <section className="content-section skills-section" id="skills" aria-labelledby="skills-title"><div className="section-intro section-intro-wide"><div><span className="section-number">05 / SKILLS</span><h2 id="skills-title">Tools I use to build.</h2></div><p>A focused inventory drawn from the projects and work above.</p></div><div className="skills-grid">{skills.map((group) => <div className="skill-group" key={group.title}><h3>{group.title}</h3><p>{group.items}</p></div>)}</div></section>
