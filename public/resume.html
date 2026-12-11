@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Résumé | Enmanuel De Los Santos Cruz</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: dark;
+        color: #f4f7f1;
+        background: #0b1214;
+        font: 1rem/1.5 Inter, system-ui, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem 1.5rem;
+        padding: .9rem clamp(1rem, 4vw, 3rem);
+        border-bottom: 1px solid #3b5453;
+        background: #111b1d;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1rem, 3vw, 1.35rem);
+        font-weight: 650;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+      }
+
+      .actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: .55rem .85rem;
+        border: 1px solid #3b5453;
+        color: inherit;
+        font-size: .875rem;
+        font-weight: 650;
+        text-decoration: none;
+      }
+
+      .actions a:hover { border-color: #5be0b6; }
+      .actions a:focus-visible { outline: 2px solid #5be0b6; outline-offset: 3px; }
+
+      .actions .download {
+        border-color: #5be0b6;
+        background: #5be0b6;
+        color: #09231c;
+      }
+
+      .actions .download:hover { background: #83f0cc; }
+
+      main {
+        display: grid;
+        min-height: 16rem;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Enmanuel De Los Santos Cruz · Résumé</h1>
+      <div class="actions">
+        <a href="./Enmanuel_De_Los_Santos_Resume.pdf">Open PDF</a>
+        <a class="download" href="./Enmanuel_De_Los_Santos_Resume.pdf" download>Download PDF</a>
+      </div>
+    </header>
+    <main>
+      <iframe src="./Enmanuel_De_Los_Santos_Resume.pdf" title="Résumé PDF preview"></iframe>
+    </main>
+  </body>
+</html>

@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useState } from 'react'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BriefcaseBusiness, CheckCircle2,
-  ChevronLeft, ChevronRight, Code2, Download, GitPullRequest, Heart, Layers3,
+  ChevronLeft, ChevronRight, Code2, FileText, GitPullRequest, Heart, Layers3,
   Link2, Mail, Sparkles, Terminal, TestTube2, X,
 } from 'lucide-react'
 import './App.css'
 
-const resume = '/Enmanuel_De_Los_Santos_Resume.pdf'
+const resumePage = `${import.meta.env.BASE_URL}resume.html`
 
 type Project = {
   number: string
@@ -382,7 +382,9 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Enmanuel De Los Santos, back to top"><Terminal size={17} /><span>ENMANUEL.DEV</span></a>
         <nav aria-label="Primary navigation"><a href="#projects">Work</a><a href="#vibematch-case-study">UX study</a><a href="#f1-case-study">F1 study</a><a href="#experience">Experience</a><a href="#approach">Approach</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
-        <a className="resume-link" href={resume} download><Download size={16} /><span>Resume</span></a>
+        <a className="resume-link" href={resumePage} target="_blank" rel="noopener" aria-label="View résumé (opens in a new tab)">
+          <FileText size={16} aria-hidden="true" /><span>Résumé</span>
+        </a>
       </header>
       <main id="main">
         <section className="hero-section" aria-labelledby="hero-title">
@@ -404,7 +406,17 @@ function App() {
         <section className="content-section experience-section" id="experience" aria-labelledby="experience-title"><div className="section-intro section-intro-wide"><div><span className="section-number">03 / EXPERIENCE</span><h2 id="experience-title">Built for real workflows.</h2></div><p>Work in academic operations and a volunteer team, with scope and ownership stated separately.</p></div><div className="experience-grid"><article className="experience-primary"><div className="role-line"><div><span className="role-type">CURRENT ROLE</span><h3>Development Specialist</h3><p>Brigham Young University–Idaho</p></div><span>JAN 2026 – PRESENT</span></div><div className="work-streams"><div><span>01</span><div><h4>Course provisioning</h4><p>Automated setup and review workflows for approximately 375 online courses per semester, generating Trello work for 25 staff members.</p></div></div><div><span>02</span><div><h4>Academic coaching</h4><p>Designed and deployed Canvas-integrated dashboards and audits. The production Coaching Audits platform supports 70+ coaches and 1,500+ students; its <a href="https://github.com/EnmaSantos/CoachLens" target="_blank" rel="noreferrer">public CoachLens mirror</a> uses sanitized data.</p></div></div><div><span>03</span><div><h4>Application delivery</h4><p>Developed React and C# features for an internal inventory and balance-management app, collaborating with a senior developer on architecture, review, and GitHub Actions/Nginx deployment.</p></div></div></div></article><article className="experience-secondary"><span className="role-type">VOLUNTEER / TEAM PROJECT</span><h3>Volunteer Software Analyst</h3><p className="organization">Madison Fire Department <span>APR – JUL 2024</span></p><p>Contributed to an equipment inventory system for 200+ assets. Helped design SQLite records, status tracking, and replacement alerts for 10+ personnel, and reviewed SQL scripts and pull requests with the team.</p></article></div></section>
         <section className="content-section approach-section" id="approach" aria-labelledby="approach-title"><div className="section-intro"><span className="section-number">04 / ENGINEERING APPROACH</span><h2 id="approach-title">Make it work. Understand why.</h2></div><div className="approach-grid"><div className="approach-lead"><p>My recent work connects user-facing flows to APIs and persistence. I check behavior at the boundaries where dates, imports, and browser devices can fail.</p><a href="https://github.com/EnmaSantos/vitality_vista/commit/cd2d78a8ff43dc2c3d8588f0147269a0a4d6680a" target="_blank" rel="noreferrer">See a date-handling correction <ArrowUpRight size={16} /></a></div><div className="approach-details"><div><span>01 / DEBUG</span><p>A VitalityVista change corrected local-date handling across food logging, daily calorie requests, and SQL date comparisons. The linked commit shows the change across those layers.</p></div><div><span>02 / VERIFY</span><p>Its test files exercise barcode camera startup, timeout and cleanup, plus health-import validation. I also review generated code and collaborate through code review in professional work.</p></div></div></div></section>
         <section className="content-section skills-section" id="skills" aria-labelledby="skills-title"><div className="section-intro section-intro-wide"><div><span className="section-number">05 / SKILLS</span><h2 id="skills-title">Tools I use to build.</h2></div><p>A focused inventory drawn from the projects and work above.</p></div><div className="skills-grid">{skills.map((group) => <div className="skill-group" key={group.title}><h3>{group.title}</h3><p>{group.items}</p></div>)}</div></section>
-        <section className="contact-section" id="contact" aria-labelledby="contact-title"><div><span className="section-number">06 / CONTACT</span><h2 id="contact-title">Let’s build something useful.</h2><p>I’m interested in software engineering, full-stack, front-end, and product development internships or junior roles.</p></div><div className="contact-links"><a href="mailto:del20047@byui.edu"><Mail size={18} /> Email me <ArrowUpRight size={17} /></a><a href="https://github.com/EnmaSantos" target="_blank" rel="noreferrer"><GitPullRequest size={18} /> GitHub <ArrowUpRight size={17} /></a><a href="https://www.linkedin.com/in/enmsan/" target="_blank" rel="noreferrer"><Link2 size={18} /> LinkedIn <ArrowUpRight size={17} /></a><a href={resume} download><Download size={18} /> Download resume <ArrowUpRight size={17} /></a></div></section>
+        <section className="contact-section" id="contact" aria-labelledby="contact-title">
+          <div><span className="section-number">06 / CONTACT</span><h2 id="contact-title">Let’s build something useful.</h2><p>I’m interested in software engineering, full-stack, front-end, and product development internships or junior roles.</p></div>
+          <div className="contact-links">
+            <a href="mailto:del20047@byui.edu"><Mail size={18} /> Email me <ArrowUpRight size={17} /></a>
+            <a href="https://github.com/EnmaSantos" target="_blank" rel="noreferrer"><GitPullRequest size={18} /> GitHub <ArrowUpRight size={17} /></a>
+            <a href="https://www.linkedin.com/in/enmsan/" target="_blank" rel="noreferrer"><Link2 size={18} /> LinkedIn <ArrowUpRight size={17} /></a>
+            <a href={resumePage} target="_blank" rel="noopener" aria-label="View résumé (opens in a new tab)">
+              <FileText size={18} aria-hidden="true" /> View résumé <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
       </main>
       <footer><span>© 2026 Enmanuel De Los Santos</span><span>Designed and built with care.</span><a href="#top">Back to top <ArrowRight size={14} /></a></footer>
     </div>
