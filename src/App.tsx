@@ -57,6 +57,9 @@ function Introduction() {
       <Landscape />
       <div className="wrap hero-inner">
         <div className="identity">
+          <div className="portrait">
+            <img src="/project-media/enmanuel.jpg" width="800" height="800" fetchPriority="high" alt="Enmanuel De Los Santos" />
+          </div>
           <div>
             <div className="eyebrow"><i />Software Engineer</div>
             <span className="location"><MapPin size={15} />Rexburg, Idaho</span>

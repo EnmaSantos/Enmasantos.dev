@@ -26,10 +26,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - name: Inspect public page renders
         run: |
-          node scripts/resume.mjs
-          if ! which pdftoppm; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
-          pdfinfo public/Enmanuel_De_Los_Santos_Resume.pdf | grep Pages
-          pdftoppm -scale-to 1050 -jpeg -singlefile public/Enmanuel_De_Los_Santos_Resume.pdf /tmp/resume
+          node scripts/capture.mjs
           node --input-type=module <<'NODE'
           import {chromium} from 'playwright'
           import {preview} from 'vite'
@@ -55,7 +52,7 @@ jobs:
           await browser.close()
           server.httpServer.close()
           NODE
-          for image in /tmp/{resume,race,fight,desktop,mobile,projects}.jpg public/Enmanuel_De_Los_Santos_Resume.pdf; do
+          for image in /tmp/{race,fight,desktop,mobile,projects}.jpg public/project-media/coachlens.jpg; do
             base64 -w 3200 "$image" | sed "s|^|RENDER_$(basename "$image") |"
           done
       - run: node tests/browser.mjs

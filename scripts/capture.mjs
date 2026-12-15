@@ -22,6 +22,10 @@ try {
       if (new URL(page.url()).origin !== 'https://vibematch.enmasantos.dev') throw Error('Unexpected host')
     }
     await page.evaluate(() => document.fonts.ready)
+    if (name === 'coachlens') {
+      await page.locator('#ui-studentName').evaluate(el =>
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'instant' }))
+    }
     const jpg = await page.screenshot({ type: 'jpeg', quality: 86, animations: 'disabled' })
     await writeFile(dir + '/' + name + '.jpg', jpg)
     console.log('Saved', name, jpg.length, 'bytes')

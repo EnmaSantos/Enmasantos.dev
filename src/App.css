@@ -71,11 +71,11 @@ nav a { padding-block: .6rem; font-size: .9rem; font-weight: 500 }
 .projects { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3rem 2.5rem; margin: 2.5rem 0 3.4rem }
 .projects article { display: flex; flex-direction: column }
 .media {
-  display: grid; place-items: center; aspect-ratio: 1.9;
+  display: grid; place-items: center; aspect-ratio: 1.78;
   background: #15292d; border: 1px solid var(--border); border-radius: 13px;
-  padding: 5%; overflow: hidden;
+  padding: 0; overflow: hidden;
 }
-.media img, .points { width: 83%; border-radius: 5px; box-shadow: 0 8px 26px #03060755; transition: transform .28s }
+.media img, .points { width: 80%; border-radius: 5px; box-shadow: 0 8px 26px #03060755; transition: transform .28s }
 .media img { aspect-ratio: 1.55; object-fit: contain; background: #f3f4ef }
 .media.coachlens { background: linear-gradient(135deg,#2d4858,#15272f) }
 .media.vitalityvista { background: linear-gradient(135deg,#3d4b3e,#1b2b26) }
@@ -177,8 +177,8 @@ dialog[open] { animation: reveal .24s ease-out }
   .project-title h3 { font-size: 1.5rem }
   .project-links a { font-size: .87rem }
   .hero .button { flex-grow: 1; gap: .3rem; padding-inline: .45rem }
-  .media { padding: 4% }
-  .media img, .points { width: 96% }
+  .media { aspect-ratio: 1.52 }
+  .media img, .points { width: 90% }
 }
 @media (max-width: 360px) {
   .wrap { width: calc(100% - 1.7rem) }

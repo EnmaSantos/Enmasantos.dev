@@ -23,6 +23,7 @@ try {
     await page.locator('h1').waitFor()
     assert.equal(await page.locator('h1').count(), 1)
     await checkWidth()
+    await page.locator('.portrait img').evaluate(element => element.decode())
     assert.ok(await page.getByText('1,500+ students', { exact: true }).isVisible())
     const broken = await page.locator('a[href^="#"],a[href^="/#"]').evaluateAll(links =>
       links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.href))
@@ -92,11 +93,17 @@ try {
   for (const width of [390, 1280, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await page.waitForFunction(() => Array.from(document.querySelectorAll('.chart-box')).every(box => {
-      if (!box.clientWidth) return true
+      if (!box.clientWidth || box.closest("[hidden]")) return true
       const plot = box.querySelector('.js-plotly-plot')
       const svg = plot?.querySelector('.main-svg')
       return svg && Math.abs(svg.getBoundingClientRect().width - plot.clientWidth) <= 1
-    }))
+    })).catch(async error => {
+      console.error(await page.locator('.chart-box').evaluateAll(boxes => boxes.map(box => [
+        box.querySelector('.plot-heading')?.id, box.clientWidth, box.querySelector('.js-plotly-plot')?.clientWidth,
+        box.querySelector('.main-svg')?.getBoundingClientRect().width, !!box.closest('[hidden]'),
+      ])))
+      throw error
+    })
     await checkWidth()
     console.log('F1 chart widths verified at', width)
   }
