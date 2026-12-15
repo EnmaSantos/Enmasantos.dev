@@ -27,7 +27,7 @@ Pushes to `main` trigger `.github/workflows/deploy.yml`, which publishes `dist/`
 ## Content maintenance
 
 - Edit the biography and employment history in `src/App.tsx`. Project descriptions, case studies, links and contact details are in `src/projects.ts`. Keep page metadata in `index.html` and `work/*/index.html` in sync.
-- Edit `public/resume.html` and run `node scripts/resume.mjs` with Playwright and Chrome to refresh the public PDF. Check the contact address in both the résumé and the site before rebuilding.
+- Replace `public/Enmanuel_De_Los_Santos_Resume.pdf` with the approved PDF when updating the résumé. The preview, open and download links all use that file. Check the contact address in the PDF and on the site.
 - Run `node scripts/capture.mjs` with Playwright and Chrome to update the CoachLens and VibeMatch screenshots in `public/project-media/`. It uses a fictional local student and the public VibeMatch landing page. The earlier VibeMatch design frames live separately in `public/case-studies/vibematch/`.
 - The CoachLens demo in `public/coachlens-demo/` comes from the public demo directory, with a link back to the case study. Use fictional records only.
 - The interactive F1 report at `public/f1-2026/index.html` bundles its data and Plotly. Keep the portfolio navigation, responsive chart handling and keyboard controls when updating the report. The homepage chart in `src/Work.tsx` uses the same points gap.

@@ -10,7 +10,7 @@ Updated December 15, 2026. Earlier source checks are dated below. Repository ins
 | F1 Season Review | [Season review at `76f416f`](https://github.com/EnmaSantos/f1-race-predictions/tree/76f416f9fea96a2588e991d56b0bc9a8e6fa55c4/season-review) | The December 8 project checks recorded 506 driver-weekend rows across 23 GPs and six Sprints, checked against Formula1.com and FastF1. Eight project tests passed on that date. The portfolio embeds the interactive static report at `/f1-2026/`. The 15-race chronological evaluation compares grid-only predictions with recent form added. |
 | CoachLens | [Public demo at `0f8f725`](https://github.com/EnmaSantos/CoachLens/tree/0f8f7257bfd74ffca6e4920c3831ee0e02ddb954/demo) | Enmanuel confirmed on September 24, 2026 that the university system supports 70+ coaches and 1,500+ students. The portfolio demo uses 20 fictional students and 60 courses. It stores changes in the visitor’s browser. |
 | Course provisioning | Resume source and Enmanuel's professional experience | The Trello setup workflow supports 25 staff members and approximately 375 courses per semester. |
-| Madison Fire Department | December 14 résumé notes | A team course project. The public résumé focuses on four other projects. |
+| Madison Fire Department | Owner-selected public PDF | The résumé lists an April–July 2024 team inventory project with SQLite, status tracking and replacement alerts. |
 
 ## Links checked
 

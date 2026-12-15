@@ -2,93 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Enmanuel De Los Santos | Software Engineer Résumé</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résumé | Enmanuel De Los Santos</title>
   <link rel="icon" href="/favicon.svg">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; color: #14282c; background: #0a1214; font: 16px/1.5 Arial, sans-serif }
-    a { color: #006653; text-underline-offset: .14em }
-    nav, main { margin: auto; max-width: 940px }
-    nav, header, h3, .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .45rem }
-    nav { padding: 1.1rem 0; align-items: center }
-    nav a { display: inline-block; padding: .6rem .8rem; color: #eef8f7; text-decoration: none; font-weight: bold }
-    a:hover { text-decoration: underline }
-    a[download] { border-radius: 6px; background: #7ce9c4; color: #0a1214 }
-    main { background: white; padding: 3.75rem; margin-bottom: 2rem }
-    h1, h2, h3, p { margin: 0 }
-    h1 { font-size: 2rem; letter-spacing: -.04em; line-height: 1.12 }
-    header span { color: #006653; font-size: 1.15em; font-weight: bold }
-    address { display: flex; gap: .25rem 1rem; flex-wrap: wrap; margin-top: .55rem; font-style: normal; font-size: .94em }
-    h2 { color: #006653; font-size: 1.08em; padding-bottom: .15em; border-bottom: 1px solid #9fcabe; letter-spacing: .06em; text-transform: uppercase; margin: 1.25em 0 .45em }
-    h3 { font-size: 1.03em; margin-top: .8em }
-    h3 small, .date { color: #3b5156; font-weight: normal; font-size: .93em }
-    ul { margin: .28em 0 0; padding-left: 1.2em }
-    li + li, p + p { margin-top: .22em }
-    @media screen and (max-width: 800px) {
-      main { padding: 1.6rem 5% }
-      nav { padding: .75rem 2%; font-size: .85rem }
-      h3, .row { display: grid; gap: .15rem }
-      header { display: grid }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      height: 100dvh;
+      background: #0a1214;
+      color: #f4f7f4;
+      font: 1rem/1.5 system-ui, sans-serif;
     }
-    @page { size: letter; margin: .47in .55in }
-    @media print {
-      body { font-size: 10.65pt; line-height: 1.46; background: white }
-      nav { display: none }
-      main { padding: 0; margin: 0 }
-      h1 { font-size: 23pt }
-      h2 { margin-top: 1em; font-size: 11.2pt }
-      h3 { margin-top: .48em }
-      address { font-size: 9.6pt; column-gap: 1.1em }
-      a { text-decoration: none }
+    header, nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem }
+    header { padding: .8rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid #344546 }
+    h1 { font-size: 1.1rem; margin: 0 }
+    a { color: inherit; font-weight: 600; font-size: .9rem; display: inline-flex; align-items: center; min-height: 44px }
+    header a { text-decoration: none }
+    nav a { border-radius: 6px; padding: .55rem .85rem; border: 1px solid #526564 }
+    a[download] { background: #7ce9c4; color: #0a1214; border-color: #7ce9c4 }
+    a:hover { text-decoration: underline }
+    a:focus-visible { outline: 3px solid #7ce9c4; outline-offset: 3px }
+    main { min-height: 16rem; min-width: 0 }
+    object { width: 100%; height: 100%; display: block }
+    p { margin: 2rem auto; padding: 1rem; text-align: center }
+    @media (max-width: 740px) {
+      h1 { font-size: .9rem }
+      nav { width: 100%; justify-content: center }
     }
   </style>
 </head>
 <body>
-  <nav aria-label="Résumé actions">
+  <header>
     <a href="/">← Portfolio</a>
-    <div>
+    <h1>Enmanuel De Los Santos · Résumé</h1>
+    <nav aria-label="Résumé actions">
       <a href="./Enmanuel_De_Los_Santos_Resume.pdf">Open PDF</a>
       <a href="./Enmanuel_De_Los_Santos_Resume.pdf" download>Download PDF</a>
-    </div>
-  </nav>
+    </nav>
+  </header>
   <main>
-    <header><h1>Enmanuel De Los Santos</h1><span>Software Engineer</span></header>
-    <address>
-      <span>Rexburg, ID</span>
-      <a href="tel:+12083137334">(208) 313-7334</a>
-      <a href="mailto:del20047@byui.edu">del20047@byui.edu</a>
-      <a href="https://enmasantos.dev/">enmasantos.dev</a>
-      <a href="https://www.linkedin.com/in/enmsan/">LinkedIn</a>
-      <a href="https://github.com/EnmaSantos">GitHub</a>
-    </address>
-    <h2>Experience</h2>
-    <h3>Development Specialist · Brigham Young University–Idaho <small>Jan 2026 – Present</small></h3>
-    <ul>
-      <li>Designed and deployed a Canvas dashboard used by 70+ academic coaches to support 1,500+ students through assignment audits, grade history and prioritized follow-up lists.</li>
-      <li>Implemented server-side access controls and built resumable roster, grade and risk jobs with batching, locks and saved checkpoints.</li>
-      <li>Automated Trello setup and review for approximately 375 courses per semester with Google Apps Script, supporting 25 staff members.</li>
-    </ul>
-    <h3>Information Technology Specialist · Brigham Young University–Idaho <small>Sep 2023 – Dec 2025</small></h3>
-    <ul>
-      <li>Built React and C# features for an internal inventory application and integrated campus sign-in. Implemented an ASP.NET Core checkout endpoint that updates stock, balances and purchase records in one transaction.</li>
-      <li>Wrote and maintained course automation code. Set up more than ten 14-week courses per week, exceeding the weekly target by 20%.</li>
-    </ul>
-    <h2>Selected projects</h2>
-    <h3><a href="https://github.com/EnmaSantos/CoachLens">CoachLens</a> <small>JavaScript, IndexedDB</small></h3>
-    <p>Built a public demonstration of the coaching workflow with 20 fictional students and 60 courses. Coaches can check submission windows, review feedback and track grade changes without accessing school systems.</p>
-    <h3><a href="https://github.com/EnmaSantos/vitality_vista">VitalityVista</a> <small>React, TypeScript, Deno, PostgreSQL, Vitest</small></h3>
-    <p>Built a fitness dashboard with authenticated APIs, barcode scanning and import review for duplicate and conflicting readings. Added tests for camera behavior and health imports.</p>
-    <h3><a href="https://github.com/EnmaSantos/vibematch">VibeMatch</a> <small>Next.js, Supabase, SwiftUI, Kotlin</small></h3>
-    <p>Developed a collaborative movie picker with private votes and shared results. Connected web and mobile clients to saved sessions, movie details and US streaming availability.</p>
-    <h3><a href="https://github.com/EnmaSantos/f1-race-predictions">Formula 1 Season Review</a> <small>Python, DuckDB, scikit-learn, Plotly</small></h3>
-    <p>Analyzed 506 driver-weekend records. Adding recent form to a grid-based forecast improved top-ten predictions in 12 of 15 test races and reduced the mean Brier score from 0.1570 to 0.1374.</p>
-    <h2>Education</h2>
-    <div class="row"><strong>Brigham Young University–Idaho</strong><span class="date">Expected December 2026</span></div>
-    <p>B.S. in Software Engineering, Minor in Data Science</p>
-    <h2>Technical skills</h2>
-    <p><strong>Languages &amp; data</strong> &nbsp; TypeScript, JavaScript, C#, Python, SQL, PostgreSQL, SQLite, Swift, Kotlin</p>
-    <p><strong>Frameworks &amp; tools</strong> &nbsp; React, Next.js, ASP.NET Core, FastAPI, Node.js, Vitest, pytest, GitHub Actions, Nginx</p>
+    <object data="./Enmanuel_De_Los_Santos_Resume.pdf" type="application/pdf" aria-label="Enmanuel De Los Santos résumé">
+      <p><a href="./Enmanuel_De_Los_Santos_Resume.pdf">Open the résumé in your PDF reader</a></p>
+    </object>
   </main>
 </body>
 </html>

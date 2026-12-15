@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import { chromium } from 'playwright'
 
@@ -65,11 +66,20 @@ try {
   assert.ok(await trigger.evaluate(el => el === document.activeElement))
   console.log('Case studies and keyboard navigation passed')
 
+  await page.goto('/')
+  const downloadPath = await page.locator('a[download]').getAttribute('href')
   await page.goto('/resume.html')
   await checkWidth()
   const href = await page.locator('a[download]').getAttribute('href')
-  const pdf = await page.request.get(new URL(href, page.url()).href)
-  assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-')
+  const pdfURL = new URL(href, page.url())
+  assert.equal(pdfURL.pathname, downloadPath)
+  assert.equal(await page.locator('object[type="application/pdf"]').getAttribute('data'), href)
+  assert.equal(await page.getByRole('link', { name: 'Open PDF', exact: true }).getAttribute('href'), href)
+  const pdf = await page.request.get(pdfURL.href)
+  assert.equal(pdf.headers()['content-type'], 'application/pdf')
+  const bytes = await pdf.body()
+  assert.equal(bytes.subarray(0, 5).toString(), '%PDF-')
+  assert.ok(bytes.equals(await readFile('public/Enmanuel_De_Los_Santos_Resume.pdf')))
   await page.goto('/coachlens-demo/')
   await page.locator('#demoRoster').selectOption('900000001')
   await page.locator('#courseGrid').getByText('Cell Biology', { exact: false }).first().waitFor()
