@@ -48,7 +48,7 @@ jobs:
             await p.goto(path)
             await p.locator('h1').waitFor()
             if (path.includes('f1-2026')) await p.locator('.js-plotly-plot').first().waitFor()
-            if(path.includes('#')) await p.locator('#'+path.split('#')[1]).evaluate(el=>el.scrollIntoView())
+            if(path.includes('#')) await p.locator(name === 'fight' ? '#chart-highlight_constructors_fight-heading' : '#'+path.split('#')[1]).evaluate(el=>el.scrollIntoView())
             await p.evaluate(()=>document.fonts.ready)
             await p.screenshot({path:'/tmp/'+name+'.jpg',quality:80,animations:'disabled'})
           }
