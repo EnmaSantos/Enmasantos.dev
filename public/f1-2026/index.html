@@ -358,6 +358,21 @@
       .grid-2 { grid-template-columns: 1fr; }
     }
     .chart-box, .grid-2 > * { min-width: 0; }
+    .control-group[hidden], .jump { display: none; }
+    @media (max-width: 1160px) {
+      .section-nav:has(.jump) ul { display: none; }
+      .jump {
+        display: block;
+        width: 100%;
+        font: 600 1rem system-ui;
+        color: var(--ink);
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: .6rem;
+        margin-block: .5rem;
+      }
+    }
     .plot-heading { margin: .4rem .4rem .75rem; font-size: 1.04rem; line-height: 1.4; }
     .plot-legend { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0 .35rem .5rem; }
     .plot-legend button {
@@ -4551,7 +4566,10 @@ return Plotly;
               panel.removeAttribute("hidden");
               panel.setAttribute("tabindex", "0");
               requestAnimationFrame(() => {
-                panel.querySelectorAll("[id^=chart-]").forEach(fitChart);
+                // Headings also have chart-prefixed IDs. Only plots have figure data.
+                for (const plot of figures.keys()) {
+                  if (panel.contains(plot)) fitChart(plot);
+                }
               });
             } else {
               panel.setAttribute("hidden", "until-found");
@@ -4894,6 +4912,17 @@ return Plotly;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      const nav = document.querySelector(".section-nav .container");
+      const jump = document.createElement("select");
+      jump.className = "jump";
+      jump.setAttribute("aria-label", "Go to report section");
+      jump.add(new Option("Jump to a section…", ""));
+      nav.querySelectorAll("a").forEach(a => jump.add(new Option(a.textContent, a.hash)));
+      jump.addEventListener("change", () => {
+        if (jump.value) location.hash = jump.value;
+        jump.selectedIndex = 0;
+      });
+      nav.append(jump);
       renderAllStaticCharts();
       initTabs();
       initSortableTables();

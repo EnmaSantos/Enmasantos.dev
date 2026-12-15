@@ -9,7 +9,7 @@ try {
   const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce' })
   page.setDefaultTimeout(8000)
   const failures = []
-  page.on('pageerror', error => failures.push(error.message))
+  page.on('pageerror', error => failures.push(error.stack || error.message))
   page.on('response', response => {
     if (response.url().startsWith('http://127.0.0.1:4173/') && response.status() >= 400) failures.push(response.url())
   })
@@ -81,9 +81,20 @@ try {
   await page.locator('#chart-constructor_cumulative .main-svg').first().waitFor()
   assert.doesNotMatch(await page.title(), /NYTKM/)
   await checkWidth()
-  await page.locator('#tab-q4-sun').click()
-  await page.locator('#chart-team_sunday_comparison .main-svg').first().waitFor()
+  await page.getByLabel('Go to report section').selectOption('#rankings')
+  assert.equal(new URL(page.url()).hash, '#rankings')
+  for (const tab of ['q2-drv', 'q3-cons', 'q4-sun', 'q5-grid', 'q1-team', 'q4-sun']) {
+    await page.locator('#tab-' + tab).click()
+    const panel = page.locator('[role="tabpanel"][aria-labelledby="tab-' + tab + '"]')
+    await panel.locator('.main-svg').first().waitFor()
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())))
+    assert.deepEqual(failures, [], 'Browser error after selecting ' + tab + '\n' + failures.join('\n'))
+  }
+  console.log('F1 ranking tabs passed')
+  assert.ok(await page.locator('#wrap-team-select').isHidden())
   await page.locator('#btn-mode-team').click()
+  assert.ok(await page.locator('#wrap-driver-select').isHidden())
+  assert.ok(await page.locator('#wrap-team-select').isVisible())
   await page.locator('#chart-explorer-heading').getByText(/Scoring Trajectory/).waitFor()
   const legend = page.locator('#season-overview .plot-legend button').first()
   await legend.click()

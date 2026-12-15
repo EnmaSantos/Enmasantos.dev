@@ -55,7 +55,7 @@ nav a { padding-block: .6rem; font-size: .9rem; font-weight: 500 }
   border: 1px solid #c9ffec80; background: #0a14162e; box-shadow: 0 12px 55px #050e1140;
 }
 .portrait img { border-radius: 50%; height: auto; width: 100% }
-.location { position: absolute; bottom: 2.9rem; right: 16.5%; transform: translateX(50%); color: #d3e3df; font-size: .8rem }
+.location { position: absolute; bottom: 2.9rem; right: 19.4%; transform: translateX(50%); color: #d3e3df; font-size: .8rem }
 .location svg { color: var(--accent) }
 .section { padding-block: clamp(3.1rem, 6vw, 5.5rem); border-bottom: 1px solid var(--border) }
 .split { display: grid; grid-template-columns: 31% 1fr; gap: 6% }

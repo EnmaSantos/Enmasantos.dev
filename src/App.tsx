@@ -66,7 +66,7 @@ function Introduction() {
           </div>
         </div>
         <h1>Enmanuel<br />De Los Santos<span>.</span></h1>
-        <p>I build full-stack applications and automate work for university teams. At BYU–Idaho, I built tools that help <strong>70+ coaches</strong> support <strong>1,500+ students</strong> and automate setup for about <strong>375 courses</strong> each semester.</p>
+        <p>I build full-stack applications for education. At BYU–Idaho, I designed a dashboard that helps <strong>70+ coaches</strong> support <strong>1,500+ students</strong>. I also automated setup for about <strong>375 courses</strong> each semester.</p>
         <div className="actions">
           <a className="button primary" href="#projects">View projects <ArrowDown /></a>
           <a className="button" href="/Enmanuel_De_Los_Santos_Resume.pdf" download><Download />Download résumé</a>
