@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>CoachLens · Academic Coaching</title>
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="tailwind.css" />
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body:not(.icons-ready) .material-symbols-outlined { display: none; }
+        .course-card { animation: enterCard 240ms ease-out; }
+        @keyframes enterCard { from { transform: translateY(6px); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .course-card { animation: none; } }
+
+        .audit-enter {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                max-height: 2000px;
+                transform: translateY(0);
+            }
+        }
+
+        .audit-badge-ontime {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .audit-badge-late {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .drop-arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .drop-arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 0.5rem 0.5rem 0 0;
+            border: 1px solid transparent;
+            border-bottom: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #6c757d;
+            background: transparent;
+        }
+
+        .tab-btn:hover {
+            color: #212529;
+            background: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            color: #137fec;
+            background: #fff;
+            border-color: #dee2e6;
+        }
+
+        .history-cell {
+            min-width: 110px;
+            flex-shrink: 0;
+        }
+
+        .delta-up {
+            color: #16a34a;
+        }
+
+        .delta-down {
+            color: #dc2626;
+        }
+
+        .delta-same {
+            color: #9ca3af;
+        }
+
+        .delta-new {
+            color: #2563eb;
+        }
+
+        .group-btn {
+            padding: 0.375rem 0.875rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #6c757d;
+            background: #fff;
+        }
+
+        .group-btn:hover {
+            border-color: #137fec;
+            color: #137fec;
+        }
+
+        .group-btn.active {
+            background: #137fec;
+            color: #fff;
+            border-color: #137fec;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark min-h-screen flex flex-col font-display text-[#212529] dark:text-[#f8f9fa]">
+
+    <header class="bg-[#212529] text-white px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm sticky top-0 z-50">
+        <div class="flex items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-primary text-3xl">school</span>
+            <h1 class="text-lg font-medium tracking-wide truncate">CoachLens · Academic Coaching</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <button id="pageHelpButton" type="button" aria-haspopup="dialog" aria-controls="pageHelpDialog"
+                aria-label="How the Dashboard works"
+                class="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+                <span id="pageHelpButtonLabel" class="hidden md:inline">How this page works</span>
+            </button>
+            <div id="impersonationControls" class="hidden items-center gap-2">
+                <div class="flex flex-col gap-1">
+                    <label id="impersonationControlLabel" for="impersonationUserSelect" class="text-[10px] font-bold uppercase tracking-wide text-gray-300">
+                        Impersonate user
+                    </label>
+                    <select id="impersonationUserSelect"
+                        class="w-[360px] max-w-[48vw] rounded-md border-gray-600 bg-gray-800 text-white text-xs py-2">
+                        <option value="">Choose an active user...</option>
+                    </select>
+                    <div id="impersonationUserPreview" class="text-[10px] leading-tight text-gray-300 truncate max-w-[48vw]">
+                        Use the app as an active Coach or administrator, including their permitted actions.
+                    </div>
+                </div>
+                <button id="impersonationStartButton" type="button"
+                    class="inline-flex items-center gap-1 px-3 py-2 bg-amber-500 hover:bg-amber-400 text-gray-950 rounded-md text-xs font-bold transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">switch_account</span>
+                    <span id="impersonationStartButtonLabel">View as user</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="impersonationBanner"
+        class="hidden sticky top-[52px] z-40 bg-amber-100 border-b border-amber-300 text-amber-950 px-6 py-3 shadow-sm">
+        <div class="max-w-[1200px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-amber-700">visibility</span>
+                <div>
+                    <div id="impersonationBannerTitle" class="font-bold text-sm">Impersonation is active</div>
+                    <div id="impersonationBannerText" class="text-xs"></div>
+                </div>
+            </div>
+            <button id="impersonationStopButton" type="button"
+                class="inline-flex items-center justify-center gap-1 px-4 py-2 bg-gray-900 hover:bg-gray-800 text-white rounded-md text-xs font-bold">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+                Return to my view
+            </button>
+        </div>
+    </div>
+
+    <div id="identityTransitionOverlay" role="status" aria-live="assertive"
+        class="hidden fixed inset-0 z-[250] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-6">
+        <div class="w-full max-w-md rounded-2xl border border-white/15 bg-white dark:bg-surface-dark p-8 text-center shadow-2xl">
+            <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                <span class="material-symbols-outlined animate-spin text-primary text-4xl">progress_activity</span>
+            </div>
+            <h2 id="identityTransitionTitle" class="text-xl font-bold text-gray-900 dark:text-white">Updating access</h2>
+            <p id="identityTransitionDetail" class="mt-2 text-sm leading-relaxed text-secondary">Loading the correct permissions and student access.</p>
+            <div class="mt-6 h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                <div class="h-full w-2/3 animate-pulse rounded-full bg-primary"></div>
+            </div>
+            <p class="mt-4 text-xs text-gray-400">Please keep this page open.</p>
+        </div>
+    </div>
+
+    <div id="pageHelpOverlay"
+        class="hidden fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-sm items-center justify-center p-3 sm:p-6">
+        <section id="pageHelpDialog" role="dialog" aria-modal="true" aria-labelledby="pageHelpTitle"
+            aria-describedby="pageHelpIntro" tabindex="-1"
+            class="w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden rounded-2xl border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark shadow-2xl">
+            <header class="flex items-start justify-between gap-4 border-b border-border-light dark:border-border-dark px-5 sm:px-7 py-5">
+                <div>
+                    <p id="pageHelpEyebrow" class="text-[11px] font-black uppercase tracking-widest text-primary">Page guide</p>
+                    <h2 id="pageHelpTitle" class="mt-1 text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">How the Dashboard works</h2>
+                </div>
+                <button type="button" data-page-help-close aria-label="Close page guide"
+                    class="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg border border-border-light dark:border-border-dark text-secondary hover:text-gray-900 hover:bg-gray-50 dark:hover:text-white dark:hover:bg-gray-800 transition-colors">
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                </button>
+            </header>
+            <div class="overflow-y-auto px-5 sm:px-7 py-6">
+                <p id="pageHelpIntro" class="text-sm leading-relaxed text-secondary dark:text-gray-300"></p>
+
+                <div class="mt-6">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-gray-700 dark:text-gray-200">What to do</h3>
+                    <ol id="pageHelpSteps" class="mt-3 space-y-3"></ol>
+                </div>
+
+                <article class="mt-6 overflow-hidden rounded-xl border border-primary/25 bg-primary/5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-primary/15 px-4 py-3">
+                        <h3 id="pageHelpExampleTitle" class="text-sm font-black text-gray-900 dark:text-white"></h3>
+                        <span class="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary">Fictional data</span>
+                    </div>
+                    <div class="p-4">
+                        <p id="pageHelpExampleDescription" class="text-sm leading-relaxed text-gray-700 dark:text-gray-200"></p>
+                        <dl id="pageHelpExampleFacts" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></dl>
+                        <div id="pageHelpExampleOutcome" class="mt-4 rounded-lg bg-white/80 dark:bg-gray-900/30 p-3 text-sm leading-relaxed text-gray-700 dark:text-gray-200"></div>
+                    </div>
+                </article>
+
+                <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20 p-4">
+                    <h3 class="flex items-center gap-2 text-sm font-black text-amber-900 dark:text-amber-200">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">lightbulb</span>
+                        Keep in mind
+                    </h3>
+                    <ul id="pageHelpTips" class="mt-2 space-y-2 text-xs leading-relaxed text-amber-900 dark:text-amber-200"></ul>
+                </div>
+            </div>
+            <footer class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border-light dark:border-border-dark bg-gray-50 dark:bg-gray-800/60 px-5 sm:px-7 py-4">
+                <p class="text-[11px] leading-relaxed text-secondary">All names, I-Numbers, emails, courses, and results in these examples are intentionally fictional.</p>
+                <button type="button" data-page-help-close
+                    class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-bold transition-colors">Got it</button>
+            </footer>
+        </section>
+    </div>
+
+    <div class="text-sm text-center py-3 px-4 bg-blue-50 text-gray-800">
+        <a href="/work/coachlens/" class="underline font-bold">← Case study</a> · <strong>Fictional data</strong> · Use sample notes only. Changes stay in this browser.
+        <button type="button" id="demoReset" class="ml-2 underline font-bold">Reset demo</button>
+    </div>
+    <main class="flex-1 w-full max-w-[1200px] mx-auto p-4 md:p-8 flex flex-col gap-8">
+
+        <section class="flex flex-col items-center justify-center py-8">
+            <div class="w-full max-w-2xl text-center space-y-6">
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Student Search</h2>
+                    <p class="text-secondary dark:text-gray-400">Choose a fictional student or search by demo ID.</p>
+                    <label for="demoRoster" class="sr-only">Choose a fictional student</label>
+                    <select id="demoRoster" class="w-full rounded-lg border border-border-light text-gray-800" disabled>
+                        <option>Loading sample students…</option>
+                    </select>
+                    <p id="demoStatus" class="text-sm text-secondary" role="status">This demo runs locally with fictional data.</p>
+                </div>
+                <div
+                    class="flex flex-col sm:flex-row w-full shadow-sm rounded-lg overflow-hidden border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark">
+                    <div class="pl-4 hidden sm:flex items-center justify-center text-secondary">
+                        <span class="material-symbols-outlined">search</span>
+                    </div>
+                    <input id="searchInput"
+                        class="w-full min-w-0 border-none focus:ring-0 text-base py-4 px-4 bg-transparent placeholder-gray-400 dark:text-white"
+                        aria-label="Student ID" placeholder="Student ID (e.g. 900000001)" type="text" />
+                    <button id="searchBtn"
+                        class="bg-primary hover:bg-primary-dark text-white px-8 py-3 sm:py-0 font-medium transition-colors flex items-center justify-center gap-2">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="errorBanner"
+            class="hidden bg-red-50 border border-red-300 text-red-800 rounded-lg p-4 text-sm font-medium">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-red-600">error</span>
+                <strong>Error</strong>
+            </div>
+            <p id="errorMessage"></p>
+        </div>
+
+        <div id="loadingState" class="hidden flex-col items-center justify-center py-12">
+            <span class="material-symbols-outlined animate-spin text-primary text-5xl mb-4">progress_activity</span>
+            <p class="text-secondary font-medium">Loading sample courses…</p>
+        </div>
+
+        <div id="dashboardContent" class="flex flex-col gap-8">
+
+            <section
+                id="studentSummarySection"
+                class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="h-16 w-16 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center border border-gray-200 dark:border-gray-600">
+                            <span class="material-symbols-outlined text-4xl text-gray-400">person</span>
+                        </div>
+                        <div>
+                            <h3 id="ui-studentName" class="text-2xl font-bold text-gray-900 dark:text-white">Student
+                                Name</h3>
+                            <p class="text-secondary dark:text-gray-400 text-sm">ID: <span id="ui-studentId">---</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="studentWatchListButton" type="button" data-personal-watch-toggle
+                            class="hidden inline-flex items-center gap-2 px-4 py-3 border border-border-light dark:border-border-dark text-primary font-bold rounded-lg hover:bg-primary/5 transition-colors">
+                            <span id="studentWatchListIcon" class="material-symbols-outlined">bookmark_add</span>
+                            <span id="studentWatchListLabel">Add to My Watchlist</span>
+                        </button>
+                        <div id="gradebookLinkContainer" class="hidden">
+                            <a id="gradebookLink" href="#" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-primary to-primary-dark text-white font-bold rounded-lg shadow-md hover:shadow-lg hover:scale-[1.02] transition-all duration-200">
+                                <span class="material-symbols-outlined">open_in_new</span>
+                                <span id="gradebookLinkText">Open Canvas Gradebook for Notes</span>
+                            </a>
+                        </div>
+                        <button id="clearStudentButton" type="button"
+                            class="inline-flex items-center gap-2 px-4 py-3 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-bold rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            title="Remove the current student's information from this screen">
+                            <span class="material-symbols-outlined">person_remove</span>
+                            Clear student
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div id="fakeStudentBanner"
+                class="hidden rounded-lg border border-fuchsia-300 bg-fuchsia-50 dark:border-fuchsia-800 dark:bg-fuchsia-900/20 p-4 text-fuchsia-900 dark:text-fuchsia-100">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined">science</span>
+                    <div>
+                        <div class="text-sm font-black uppercase tracking-wider">Fake test student</div>
+                        <div class="text-xs mt-1">All information on this record is synthetic and read-only. No Canvas or coaching records are being used.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex gap-1 overflow-x-auto border-b border-border-light dark:border-border-dark">
+                <button id="tabDashboard" class="tab-btn active" onclick="switchTab('dashboard')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">grid_view</span>Dashboard
+                </button>
+                <button id="tabEngagement" class="tab-btn hidden" onclick="switchTab('engagement')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">fact_check</span>Weekly Reviews
+                </button>
+                <button id="tabOnline" class="tab-btn hidden" onclick="switchTab('online')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">wifi</span>Online Activity
+                </button>
+                <button id="tabHistory" class="tab-btn hidden" onclick="switchTab('history')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">timeline</span>Grade History
+                </button>
+                <button id="tabOnlineStudents" class="tab-btn hidden" onclick="switchTab('onlineStudents')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">groups</span>Online Students
+                </button>
+                <button id="tabWatch" class="tab-btn hidden" onclick="switchTab('watch')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">monitoring</span>Watch List
+                </button>
+                <button id="tabManager" class="tab-btn hidden" onclick="switchTab('manager')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">supervisor_account</span>Manager Overview
+                </button>
+                <button id="tabAdmin" class="tab-btn hidden" onclick="switchTab('admin')">
+                    <span class="material-symbols-outlined text-[18px] align-middle mr-1">admin_panel_settings</span>Admin
+                </button>
+            </div>
+
+            <!-- Online Students Tab Content -->
+            <div id="onlineStudentsTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">groups</span>
+                                Online Students
+                            </h3>
+                            <p id="onlineStudentsSummary" class="text-xs text-secondary mt-1">
+                                Open this tab to load students whose current academic courses are all online.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-secondary text-[18px]">search</span>
+                                <input id="onlineStudentsSearchInput"
+                                    class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                    placeholder="Search students" type="text" />
+                            </div>
+                            <button id="onlineStudentsRefreshButton"
+                                class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div id="onlineStudentsLoadingState" class="hidden flex items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading online students...</span>
+                </div>
+
+                <div id="onlineStudentsEmpty"
+                    class="hidden p-10 text-center text-gray-400 italic bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm"></div>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                    <th class="px-4 py-3 font-bold">Student</th>
+                                    <th class="px-4 py-3 font-bold">I-Number</th>
+                                </tr>
+                            </thead>
+                            <tbody id="onlineStudentsRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Watch List Tab Content -->
+            <div id="watchListTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-5 md:p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">monitoring</span>
+                                Watch List
+                                <button type="button" data-help-topic="watch" aria-label="Learn how the Watch List works"
+                                    title="How the Watch List works"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-full text-primary hover:bg-primary/10 transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+                                </button>
+                            </h3>
+                            <p id="watchListUpdated" class="text-xs text-secondary mt-1">Open Watch List to load the current snapshot.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div id="watchViewSwitcher" class="hidden inline-flex rounded-lg border border-border-light dark:border-border-dark p-1 bg-gray-50 dark:bg-gray-800">
+                                <button id="watchGlobalViewButton" type="button" class="px-3 py-1.5 rounded-md text-xs font-bold bg-primary text-white">Global</button>
+                                <button id="watchPersonalViewButton" type="button" class="px-3 py-1.5 rounded-md text-xs font-bold text-secondary">My Watchlist</button>
+                            </div>
+                            <button id="watchRefreshButton"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                                Load Watch List
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-border-light dark:border-border-dark flex flex-col lg:flex-row gap-3">
+                        <label class="relative flex-1 min-w-0 lg:min-w-[280px]">
+                            <span class="sr-only">Search students</span>
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary text-[19px] pointer-events-none">search</span>
+                            <input id="watchSearchInput"
+                                class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm pl-10"
+                                placeholder="Search by student or I-Number" type="search" />
+                        </label>
+                        <div class="grid grid-cols-2 sm:flex gap-2">
+                            <label>
+                                <span class="sr-only">Risk level</span>
+                                <select id="watchRiskFilter"
+                                    class="w-full sm:w-auto rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="all">All Risk</option>
+                                    <option value="critical">Critical</option>
+                                    <option value="high">High Risk</option>
+                                    <option value="concern">Concern</option>
+                                    <option value="monitor">Monitor</option>
+                                    <option value="healthy">Healthy</option>
+                                    <option value="unavailable">Unavailable</option>
+                                </select>
+                            </label>
+                            <label>
+                                <span class="sr-only">Sort watch list</span>
+                                <select id="watchSortSelect"
+                                    class="w-full sm:w-auto rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="risk">Sort: Risk</option>
+                                    <option value="trend">Sort: Trend</option>
+                                    <option value="name">Sort: Name</option>
+                                </select>
+                            </label>
+                            <button id="watchMoreFiltersButton" type="button" aria-expanded="false" aria-controls="watchAdvancedFilters"
+                                class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark text-secondary hover:text-primary hover:border-primary text-sm font-bold transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">tune</span>
+                                More filters
+                                <span id="watchFilterCount" class="hidden min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-[11px] leading-5 text-center">0</span>
+                                <span id="watchMoreFiltersIcon" class="material-symbols-outlined text-[18px]">expand_more</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="watchAdvancedFilters" class="hidden mt-3 rounded-xl border border-border-light dark:border-border-dark bg-gray-50 dark:bg-gray-800/60 p-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                            <label class="block">
+                                <span class="block text-[11px] font-bold uppercase tracking-wide text-secondary mb-1.5">Signal</span>
+                                <select id="watchSignalFilter"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="all">All Signals</option>
+                                    <option value="inactive">No activity 7+ days</option>
+                                    <option value="grade_drop">Grade drop</option>
+                                    <option value="missing">Has missing work</option>
+                                    <option value="active_struggling">Active but struggling</option>
+                                </select>
+                            </label>
+                            <label id="watchPatternFilterGroup" class="block">
+                                <span class="block text-[11px] font-bold uppercase tracking-wide text-secondary mb-1.5">Pattern</span>
+                                <select id="watchPatternFilter"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="all">All Patterns</option>
+                                    <option value="disconnected">Disconnected</option>
+                                    <option value="trying_but_stuck">Trying but stuck</option>
+                                    <option value="procrastinating">Procrastinating</option>
+                                    <option value="confused_navigation">Confused by navigation</option>
+                                    <option value="grade_shock">Grade shock</option>
+                                    <option value="recovering">Recovering</option>
+                                    <option value="stable">Stable</option>
+                                </select>
+                            </label>
+                            <label id="watchStatusFilterGroup" class="block">
+                                <span class="block text-[11px] font-bold uppercase tracking-wide text-secondary mb-1.5">Follow-up</span>
+                                <select id="watchStatusFilter"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="all">All Follow-up</option>
+                                    <option value="new">New / no contact</option>
+                                    <option value="contacted">Contacted</option>
+                                    <option value="waiting">Waiting</option>
+                                    <option value="resolved">Resolved</option>
+                                </select>
+                            </label>
+                            <label class="block">
+                                <span class="block text-[11px] font-bold uppercase tracking-wide text-secondary mb-1.5">Course</span>
+                                <select id="watchCourseFilter"
+                                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                    <option value="all">All Courses</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-border-light dark:border-border-dark flex justify-end">
+                            <button id="watchClearFiltersButton" type="button"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-secondary hover:text-primary hover:bg-white dark:hover:bg-gray-700 transition-colors">
+                                <span class="material-symbols-outlined text-[16px]">filter_alt_off</span>
+                                Clear filters
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div id="watchListLoadingState" class="hidden flex items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading watch list...</span>
+                </div>
+
+                <div id="watchListEmpty" class="hidden p-10 text-center text-gray-400 italic bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm"></div>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                    <th class="px-4 py-3 font-bold">Student</th>
+                                    <th class="px-4 py-3 font-bold min-w-[280px]">Risk Index</th>
+                                    <th class="px-4 py-3 font-bold">Trend</th>
+                                    <th id="watchPatternHeader" class="px-4 py-3 font-bold">Pattern</th>
+                                    <th class="px-4 py-3 font-bold">Key Reasons</th>
+                                    <th class="px-4 py-3 font-bold">Suggested Action</th>
+                                    <th id="watchFollowupHeader" class="px-4 py-3 font-bold">Follow-up</th>
+                                    <th id="watchPersonalHeader" class="hidden px-4 py-3 font-bold">My List</th>
+                                </tr>
+                            </thead>
+                            <tbody id="watchListRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Manager Overview Tab Content -->
+            <div id="managerOverviewTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">supervisor_account</span>
+                                Manager Overview
+                                <button type="button" data-help-topic="manager" aria-label="Learn how Manager Overview works"
+                                    title="How Manager Overview works"
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-full text-primary hover:bg-primary/10 transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+                                </button>
+                            </h3>
+                            <p id="managerStatusText" class="text-xs text-secondary mt-1">Coach workload and follow-up activity. Available to Access Managers and Super Admins.</p>
+                        </div>
+                        <button id="managerRefreshButton" type="button"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            Refresh overview
+                        </button>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <article class="rounded-xl border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-black uppercase tracking-wider text-secondary">Active coaches</span>
+                            <span class="material-symbols-outlined text-primary">groups</span>
+                        </div>
+                        <div id="managerSummaryActive" class="mt-3 text-3xl font-black text-gray-900 dark:text-white">—</div>
+                        <p id="managerSummaryInactive" class="mt-1 text-xs text-secondary"></p>
+                    </article>
+                    <article class="rounded-xl border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-black uppercase tracking-wider text-secondary">Active assignments</span>
+                            <span class="material-symbols-outlined text-primary">assignment_ind</span>
+                        </div>
+                        <div id="managerSummaryAssignments" class="mt-3 text-3xl font-black text-gray-900 dark:text-white">—</div>
+                        <p class="mt-1 text-xs text-secondary">Recorded coach-student associations</p>
+                    </article>
+                    <article class="rounded-xl border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-black uppercase tracking-wider text-secondary">Coaching activity</span>
+                            <span class="material-symbols-outlined text-primary">forum</span>
+                        </div>
+                        <div id="managerSummaryInteractions" class="mt-3 text-3xl font-black text-gray-900 dark:text-white">—</div>
+                        <p class="mt-1 text-xs text-secondary">Records added in the last 30 days</p>
+                    </article>
+                    <article class="rounded-xl border border-border-light dark:border-border-dark bg-white dark:bg-surface-dark p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-black uppercase tracking-wider text-secondary">Open follow-ups</span>
+                            <span class="material-symbols-outlined text-primary">event_upcoming</span>
+                        </div>
+                        <div id="managerSummaryFollowups" class="mt-3 text-3xl font-black text-gray-900 dark:text-white">—</div>
+                        <p class="mt-1 text-xs text-secondary"><span id="managerSummaryOverdue">—</span> overdue</p>
+                    </article>
+                </section>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 border-b border-border-light dark:border-border-dark">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white">Coach summary</h4>
+                            <p class="text-xs text-secondary mt-1">Counts provide workload context and are not performance ratings.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-secondary text-[18px]">search</span>
+                            <input id="managerSearchInput" type="text" placeholder="Search coaches"
+                                class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm" />
+                        </div>
+                    </div>
+                    <div id="managerLoadingState" class="hidden items-center gap-3 p-8 justify-center">
+                        <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                        <span class="text-secondary font-medium text-sm">Loading manager overview...</span>
+                    </div>
+                    <div id="managerEmpty" class="hidden p-10 text-center text-gray-400 italic"></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                    <th class="px-4 py-3 font-bold">Coach</th>
+                                    <th class="px-4 py-3 font-bold">Status</th>
+                                    <th class="px-4 py-3 font-bold">Assignments</th>
+                                    <th class="px-4 py-3 font-bold">Activity · 30d</th>
+                                    <th class="px-4 py-3 font-bold">Open follow-ups</th>
+                                    <th class="px-4 py-3 font-bold">Last activity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managerRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Admin Tab Content -->
+            <div id="adminTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">admin_panel_settings</span>
+                                Admin
+                            </h3>
+                            <p id="adminStatusText" class="text-xs text-secondary mt-1">Loading access controls...</p>
+                        </div>
+                        <button id="adminRefreshButton"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            Refresh
+                        </button>
+                    </div>
+                    <div id="adminActionNotice" role="status" aria-live="polite"
+                        class="hidden mt-4 items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium">
+                        <span id="adminActionNoticeIcon" class="material-symbols-outlined text-[20px]">check_circle</span>
+                        <span id="adminActionNoticeText"></span>
+                    </div>
+                </section>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <h4 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">badge</span>
+                        Role access guide
+                    </h4>
+                    <div id="adminRoleGuide" class="grid grid-cols-1 lg:grid-cols-3 gap-3 mt-4"></div>
+                </section>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col gap-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <h4 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">group</span>
+                                Users
+                            </h4>
+                            <div class="flex flex-wrap items-start gap-2">
+                                <button id="adminNewUserButton"
+                                    class="inline-flex items-center gap-2 px-3 py-2 border border-border-light dark:border-border-dark rounded-md font-medium text-sm transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">person_add</span>
+                                    New User
+                                </button>
+                                <div class="flex flex-col gap-1">
+                                    <label class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-secondary text-[18px]">search</span>
+                                        <input id="adminUserSearch"
+                                            class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                            placeholder="Search by name, email, or role" type="search"
+                                            autocomplete="off" aria-controls="adminUsersRows" aria-describedby="adminUserSearchStatusText" />
+                                    </label>
+                                    <div id="adminUserSearchStatus" role="status" aria-live="polite"
+                                        class="flex items-center gap-1 pl-7 text-xs text-secondary">
+                                        <span id="adminUserSearchStatusIcon" class="material-symbols-outlined text-[16px]">group</span>
+                                        <span id="adminUserSearchStatusText">Loading users...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="adminUserFormOverlay"
+                            class="hidden fixed inset-0 z-[100] bg-gray-900/55 backdrop-blur-sm items-center justify-center p-4">
+                            <div
+                                class="w-full max-w-3xl bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-2xl p-6">
+                                <div class="flex items-start justify-between gap-4 mb-5">
+                                    <div>
+                                        <h4 id="adminUserFormTitle" class="text-lg font-bold text-gray-900 dark:text-white">Add User</h4>
+                                        <p id="adminUserFormStatus" class="text-xs text-secondary mt-1"></p>
+                                    </div>
+                                    <button id="adminUserFormCloseButton" type="button"
+                                        class="inline-flex items-center justify-center w-9 h-9 rounded-md border border-border-light dark:border-border-dark text-secondary hover:text-gray-900 dark:hover:text-white">
+                                        <span class="material-symbols-outlined text-[20px]">close</span>
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    <input id="adminUserEmail"
+                                        class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                        placeholder="Email" type="email" />
+                                    <input id="adminUserName"
+                                        class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                        placeholder="Name" type="text" />
+                                    <select id="adminUserRole"
+                                        class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm">
+                                        <option>Coach</option>
+                                        <option>Access Manager</option>
+                                        <option>Super Admin</option>
+                                    </select>
+                                    <input id="adminUserNotes"
+                                        class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                        placeholder="Notes" type="text" />
+                                </div>
+
+                                <div class="flex items-start gap-2 mt-3 p-3 rounded-md bg-gray-50 dark:bg-gray-800 border border-border-light dark:border-border-dark">
+                                    <span class="material-symbols-outlined text-[18px] text-secondary mt-0.5">info</span>
+                                    <p id="adminUserRoleDescription" class="text-xs text-secondary leading-relaxed"></p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-4 text-sm mt-5">
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminUserActive" class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" checked />
+                                        Active
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminCanViewAll" class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" />
+                                        View all
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminCanManageUsers" class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" />
+                                        Manage users
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminCanManageAssignments" class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" />
+                                        Manage assignments
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminCanViewWatchList" class="rounded border-gray-300 text-primary focus:ring-primary" type="checkbox" />
+                                        View role-scoped Watch List
+                                    </label>
+                                    <label class="inline-flex items-center gap-2">
+                                        <input id="adminCanChangeRoles" class="rounded border-gray-300 text-primary focus:ring-primary opacity-60 cursor-not-allowed" type="checkbox" disabled />
+                                        Manage roles &amp; permissions
+                                    </label>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-end gap-3 mt-6">
+                                    <button id="adminCancelUserButton" type="button"
+                                        class="inline-flex items-center gap-2 px-4 py-2 border border-border-light dark:border-border-dark rounded-lg font-medium text-sm transition-colors">
+                                        Cancel
+                                    </button>
+                                    <button id="adminSaveUserButton" type="button"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                                        <span class="material-symbols-outlined text-[18px]">save</span>
+                                        <span id="adminSaveUserButtonLabel">Add User</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto border border-border-light dark:border-border-dark rounded-lg">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                    <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                        <th class="px-4 py-3 font-bold">Email</th>
+                                        <th class="px-4 py-3 font-bold">Role</th>
+                                        <th class="px-4 py-3 font-bold">Permissions</th>
+                                        <th class="px-4 py-3 font-bold">Status</th>
+                                        <th class="px-4 py-3 font-bold">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col gap-5">
+                        <h4 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">assignment_ind</span>
+                            Student Assignments
+                            <button type="button" data-help-topic="assignments" aria-label="Learn how to retrieve and manage student assignments"
+                                title="How to retrieve assignments"
+                                class="inline-flex items-center justify-center w-8 h-8 rounded-full text-primary hover:bg-primary/10 transition-colors">
+                                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+                            </button>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+                            <input id="assignmentCoachEmail"
+                                class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                placeholder="Coach email" type="email" />
+                            <input id="assignmentStudentId"
+                                class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                placeholder="Student I-Number" type="text" />
+                            <input id="assignmentNotes"
+                                class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm"
+                                placeholder="Notes" type="text" />
+                            <div class="flex gap-2">
+                                <button id="assignmentLoadButton"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2 border border-border-light dark:border-border-dark rounded-lg font-medium text-sm transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]">list</span>
+                                    Load
+                                </button>
+                                <button id="assignmentSaveButton"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                                    <span class="material-symbols-outlined text-[18px]">add</span>
+                                    Assign
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto border border-border-light dark:border-border-dark rounded-lg">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                    <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                        <th class="px-4 py-3 font-bold">Coach</th>
+                                        <th class="px-4 py-3 font-bold">Student</th>
+                                        <th class="px-4 py-3 font-bold">Assigned</th>
+                                        <th class="px-4 py-3 font-bold">Status</th>
+                                        <th class="px-4 py-3 font-bold">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assignmentRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col gap-5">
+                        <h4 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">receipt_long</span>
+                            Recent Audit Log
+                        </h4>
+                        <div class="overflow-x-auto border border-border-light dark:border-border-dark rounded-lg">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                                    <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                        <th class="px-4 py-3 font-bold">Time</th>
+                                        <th class="px-4 py-3 font-bold">Actor</th>
+                                        <th class="px-4 py-3 font-bold">Action</th>
+                                        <th class="px-4 py-3 font-bold">Target</th>
+                                        <th class="px-4 py-3 font-bold">Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditLogRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Dashboard Tab Content -->
+            <div id="dashboardTabContent">
+
+            <div id="watchContextBanner"
+                class="hidden rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-900/20 p-4"></div>
+
+            <section id="coachSummaryPanel"
+                class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden"></section>
+
+            <section id="weeklyReviewsDashboardPanel"
+                class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-border-light dark:border-border-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">fact_check</span>
+                            Weekly Coaching Reviews
+                        </h3>
+                        <p id="weeklyReviewsDashboardSummary" class="text-xs text-secondary mt-1">
+                            Loading the current rubric and prior coaching notes...
+                        </p>
+                    </div>
+                    <button id="weeklyReviewsDashboardOpenButton" type="button" onclick="switchTab('engagement')"
+                        class="inline-flex items-center justify-center gap-1 px-3 py-2 text-sm font-bold text-primary rounded-lg hover:bg-primary/10">
+                        <span class="material-symbols-outlined text-[18px]">open_in_full</span>
+                        Open all reviews
+                    </button>
+                </div>
+                <div id="weeklyReviewsDashboardLoading" role="status" aria-live="polite"
+                    class="hidden items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading weekly coaching reviews...</span>
+                </div>
+                <div id="weeklyReviewsDashboardError"
+                    class="hidden m-5 p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-900/20 dark:text-amber-200 dark:border-amber-800"></div>
+                <div id="weeklyReviewsDashboardResults" class="hidden p-5"></div>
+            </section>
+
+            <section id="interventionPanel"
+                class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-border-light dark:border-border-dark flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">contact_page</span>
+                            Coaching history
+                        </h3>
+                        <p id="interventionSummary" class="text-xs text-secondary mt-1">Loading coaching history...</p>
+                    </div>
+                    <button id="interventionFormToggle" type="button" onclick="toggleInterventionForm()"
+                        class="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold text-sm">Add intervention</button>
+                </div>
+                <div id="interventionForm" class="hidden p-5 border-b border-border-light dark:border-border-dark bg-gray-50 dark:bg-gray-800/50">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <select id="interventionType" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm">
+                            <option>Note</option><option>Appointment</option><option>Outreach</option><option>Follow-up</option>
+                        </select>
+                        <select id="interventionStatus" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm">
+                            <option>New</option><option>Contacted</option><option>Waiting</option><option>Resolved</option>
+                        </select>
+                        <input id="interventionFollowUp" type="date" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm" />
+                        <input id="interventionOutcome" type="text" placeholder="Outcome (optional)" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm" />
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                        <textarea id="interventionNotes" rows="3" placeholder="Coach notes" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm"></textarea>
+                        <textarea id="interventionActions" rows="3" placeholder="Action items / follow-up needed" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white text-sm"></textarea>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 mt-3">
+                        <span id="interventionFormMessage" class="text-xs text-secondary mr-auto"></span>
+                        <button type="button" onclick="toggleInterventionForm(false)" class="px-3 py-2 text-sm font-bold text-secondary">Cancel</button>
+                        <button id="interventionSaveButton" type="button" onclick="saveIntervention()" class="px-4 py-2 bg-primary text-white rounded-lg font-bold text-sm">Save</button>
+                    </div>
+                </div>
+                <div id="interventionRows" class="divide-y divide-border-light dark:divide-border-dark"></div>
+            </section>
+
+            <section
+                class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                <div class="flex flex-col gap-4">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">calendar_month</span>
+                            <label for="auditWeekSelect"
+                                class="text-sm font-bold text-gray-800 dark:text-white">Week:</label>
+                        </div>
+                        <select id="auditWeekSelect"
+                            class="min-w-[220px] rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm focus:border-primary focus:ring focus:ring-primary/50 text-sm">
+                            <option value="">Custom dates</option>
+                        </select>
+                        <div class="flex items-center gap-2">
+                            <label for="lastApptDate"
+                                class="text-sm font-bold text-gray-800 dark:text-white">From:</label>
+                        </div>
+                        <input type="date" id="lastApptDate"
+                            class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm focus:border-primary focus:ring focus:ring-primary/50 text-sm" />
+                        <div class="flex items-center gap-2">
+                            <label for="untilDate"
+                                class="text-sm font-bold text-gray-800 dark:text-white">Until:</label>
+                        </div>
+                        <input type="date" id="untilDate"
+                            class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm focus:border-primary focus:ring focus:ring-primary/50 text-sm" />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="recalcButton"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            Refresh Dashboard
+                        </button>
+                        <button id="auditButton"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-[#212529] hover:bg-gray-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">fact_check</span>
+                            Run Assignment Audit
+                        </button>
+                    </div>
+                </div>
+                <p id="dashboardTermStatus" class="text-xs text-secondary mt-2">Pick a Canvas term week or set custom dates for On-Time calculations.</p>
+            </section>
+
+            <div class="flex items-center justify-between pt-2">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">grid_view</span>
+                    <span id="courseSectionTitle">Reporting Term Courses</span>
+                </h3>
+                <button id="courseGridToggle" type="button" aria-expanded="true" aria-controls="courseGrid"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-secondary dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span id="courseGridToggleLabel">Hide courses</span>
+                    <span id="courseGridToggleArrow"
+                        class="material-symbols-outlined text-[20px] drop-arrow rotated" aria-hidden="true">expand_more</span>
+                </button>
+            </div>
+
+            <div id="courseGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <section id="recoveryViewSection"
+                class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-border-light dark:border-border-dark">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">healing</span>
+                        Most recoverable missing work
+                    </h3>
+                    <p id="recoveryViewSummary" class="text-xs text-secondary mt-1"></p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-800 border-b border-border-light dark:border-border-dark">
+                            <tr class="text-left text-xs uppercase tracking-wider text-secondary">
+                                <th class="px-4 py-3 font-bold">Assignment</th>
+                                <th class="px-4 py-3 font-bold">Course</th>
+                                <th class="px-4 py-3 font-bold">Assignment group</th>
+                                <th class="px-4 py-3 font-bold">Points</th>
+                                <th class="px-4 py-3 font-bold">Availability</th>
+                                <th class="px-4 py-3 font-bold">Estimated impact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recoveryViewRows" class="divide-y divide-border-light dark:divide-border-dark"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="auditSection" class="hidden">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-primary text-2xl">checklist</span>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">Assignment Audit</h3>
+                    <span id="auditDateRange" class="text-base text-secondary ml-2"></span>
+                </div>
+
+                <div id="auditLoadingState" class="hidden flex items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Auditing assignments...</span>
+                </div>
+
+                <div id="auditResults" class="space-y-6"></div>
+            </section>
+
+            </div><!-- /dashboardTabContent -->
+
+            <!-- Weekly Coaching Reviews Tab Content -->
+            <div id="coachingEngagementTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">fact_check</span>
+                                Weekly Coaching Reviews
+                            </h3>
+                            <p id="coachingEngagementSummary" class="text-xs text-secondary mt-1">
+                                Current rubric ratings and notes from previous weekly coaching reviews.
+                            </p>
+                        </div>
+                        <button id="coachingEngagementRefreshButton"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            Refresh Reviews
+                        </button>
+                    </div>
+                </section>
+
+                <div id="coachingEngagementLoadingState" role="status" aria-live="polite"
+                    class="hidden items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading weekly coaching reviews...</span>
+                </div>
+
+                <div id="coachingEngagementError"
+                    class="hidden p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-900/20 dark:text-amber-200 dark:border-amber-800"></div>
+
+                <div id="coachingEngagementEmpty"
+                    class="hidden p-10 text-center text-gray-500 italic bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm"></div>
+
+                <div id="coachingEngagementResults" class="hidden space-y-6"></div>
+            </div><!-- /coachingEngagementTabContent -->
+
+            <!-- Online Activity Tab Content -->
+            <div id="onlineActivityTabContent" class="hidden flex-col gap-6">
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">wifi</span>
+                                Online Activity
+                            </h3>
+                            <p id="onlineActivitySummary" class="text-xs text-secondary mt-1">
+                                Canvas activity and participation across this student's online courses.
+                            </p>
+                        </div>
+                        <button id="onlineActivityRefreshButton"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium text-sm transition-colors shadow-sm">
+                            <span class="material-symbols-outlined text-[18px]">refresh</span>
+                            Refresh Activity
+                        </button>
+                    </div>
+                    <details class="mt-3 text-xs text-secondary">
+                        <summary class="cursor-pointer font-bold">How Online Activity works</summary>
+                        <div class="mt-2 space-y-2 max-w-3xl">
+                            <p>Activity combines available Canvas views, participations, submissions, module events, and assignment status.</p>
+                            <p>The engagement level is a coaching signal, not an official Canvas score.</p>
+                            <p>Canvas analytics are best-effort and should be interpreted as trends rather than exact attendance records.</p>
+                        </div>
+                    </details>
+                </section>
+
+                <div id="onlineActivityLoadingState" role="status" aria-live="polite" class="hidden items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading online course activity...</span>
+                </div>
+
+                <div id="onlineActivityError"
+                    class="hidden p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg dark:bg-amber-900/20 dark:text-amber-200 dark:border-amber-800"></div>
+
+                <div id="onlineActivityEmpty"
+                    class="hidden p-10 text-center text-gray-400 italic bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm">
+                    No online courses were found for this student.
+                </div>
+
+                <div id="onlineEngagementRisk" class="hidden"></div>
+
+                <section id="onlineActivityCourses" class="hidden space-y-3">
+                    <h4 class="text-sm font-black uppercase tracking-wider text-secondary">Courses</h4>
+                    <div id="onlineActivityResults" class="space-y-3"></div>
+                </section>
+
+                <section id="onlineActivityTimeline"
+                    class="hidden bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-border-light dark:border-border-dark flex items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">history</span>
+                                Recent activity
+                            </h4>
+                            <p id="onlineActivityTimelineSummary" class="text-xs text-secondary mt-1"></p>
+                        </div>
+                        <button id="onlineActivityTimelineToggle" type="button" onclick="toggleOnlineActivityTimeline()"
+                            aria-expanded="false" aria-controls="onlineActivityTimelineRows"
+                            class="hidden px-3 py-2 text-xs font-bold rounded-lg text-primary hover:bg-primary/10 transition-colors">Show all</button>
+                    </div>
+                    <div id="onlineActivityTimelineRows" class="divide-y divide-border-light dark:divide-border-dark"></div>
+                </section>
+
+            </div><!-- /onlineActivityTabContent -->
+
+            <!-- Grade History Tab Content -->
+            <div id="historyTabContent" class="hidden flex-col gap-6">
+
+                <section class="bg-white dark:bg-surface-dark rounded-lg border border-border-light dark:border-border-dark shadow-sm p-6">
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <span class="text-sm font-bold text-gray-800 dark:text-white">Group by:</span>
+                        <button class="group-btn active" data-group="weekly" onclick="changeHistoryGroup('weekly', this)">Weekly</button>
+                        <button class="group-btn" data-group="daily" onclick="changeHistoryGroup('daily', this)">Daily</button>
+                        <button class="group-btn" data-group="monthly" onclick="changeHistoryGroup('monthly', this)">Monthly</button>
+                        <button class="group-btn" data-group="custom" onclick="changeHistoryGroup('custom', this)">Custom</button>
+                        <div id="historyCustomRange" class="hidden flex items-center gap-2 ml-2">
+                            <input type="date" id="historyFrom" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm" />
+                            <span class="text-xs text-secondary">to</span>
+                            <input type="date" id="historyTo" class="rounded-md border-gray-300 dark:border-gray-600 dark:bg-surface-dark dark:text-white shadow-sm text-sm" />
+                            <button onclick="loadGradeHistory('custom')" class="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark">Go</button>
+                        </div>
+                    </div>
+                    <p id="historyStatusText" class="text-xs text-secondary">View how grades changed over time. Data comes from daily sample snapshots.</p>
+                </section>
+
+                <div id="historyLoadingState" class="hidden flex items-center gap-3 p-6 justify-center">
+                    <span class="material-symbols-outlined animate-spin text-primary text-3xl">progress_activity</span>
+                    <span class="text-secondary font-medium text-sm">Loading grade history...</span>
+                </div>
+
+                <div id="historyEmpty" class="hidden p-10 text-center text-gray-400 italic">No grade history data available for this student yet.</div>
+
+                <div id="historyResults" class="space-y-6"></div>
+            </div><!-- /historyTabContent -->
+
+        </div>
+    </main>
+
+    <script src="rules.js"></script>
+    <script src="database.js"></script>
+    <script src="services.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
