@@ -9,6 +9,26 @@ permissions:
   contents: read
 
 jobs:
+  previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --prefix scripts --no-save --ignore-scripts --no-audit --no-fund --fetch-retries=1 playwright@1.56.1
+      - run: node scripts/capture.mjs
+      - name: Export public demo thumbnails
+        if: always()
+        run: |
+          for image in public/project-media/{coachlens,vibematch}.jpg; do
+            if test -s "$image"; then
+              base64 -w 3200 "$image" | sed "s|^|THUMB_$(basename "$image") |"
+            fi
+          done
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -20,7 +40,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --fetch-retries=1
       - run: npm run lint
       - run: npm run build
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
