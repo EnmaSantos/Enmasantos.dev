@@ -9,26 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  previews:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-      - run: npm install --prefix scripts --no-save --ignore-scripts --no-audit --no-fund --fetch-retries=1 playwright@1.56.1
-      - run: node scripts/capture.mjs
-      - name: Export public demo thumbnails
-        if: always()
-        run: |
-          for image in public/project-media/{coachlens,vibematch}.jpg; do
-            if test -s "$image"; then
-              base64 -w 3200 "$image" | sed "s|^|THUMB_$(basename "$image") |"
-            fi
-          done
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -40,9 +20,42 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci --no-audit --no-fund --fetch-retries=1
+      - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run build
-      - run: npm install --no-save --ignore-scripts playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - name: Inspect public page renders
+        run: |
+          node scripts/resume.mjs
+          if ! which pdftoppm; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          pdfinfo public/Enmanuel_De_Los_Santos_Resume.pdf | grep Pages
+          pdftoppm -scale-to 1050 -jpeg -singlefile public/Enmanuel_De_Los_Santos_Resume.pdf /tmp/resume
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright'
+          import {preview} from 'vite'
+          const server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } })
+          const browser = await chromium.launch({channel:'chrome'})
+          const p = await browser.newPage({baseURL:'http://127.0.0.1:4173', reducedMotion:'reduce'})
+          p.on('pageerror',e=>console.log('PAGE ERR',e.message))
+          for(const [name,path,width,height] of [
+            ['race','/f1-2026/#season-overview',390,844],
+            ['fight','/f1-2026/#highlights',390,844],
+            ['desktop','/',1280,780],
+            ['mobile','/',390,844],
+            ['projects','/#projects',1200,830],
+          ]){
+            await p.setViewportSize({width,height})
+            await p.goto(path)
+            await p.locator('h1').waitFor()
+            if (path.includes('f1-2026')) await p.locator('.js-plotly-plot').first().waitFor()
+            if(path.includes('#')) await p.locator('#'+path.split('#')[1]).evaluate(el=>el.scrollIntoView())
+            await p.evaluate(()=>document.fonts.ready)
+            await p.screenshot({path:'/tmp/'+name+'.jpg',quality:80,animations:'disabled'})
+          }
+          await browser.close()
+          server.httpServer.close()
+          NODE
+          for image in /tmp/{resume,race,fight,desktop,mobile,projects}.jpg public/Enmanuel_De_Los_Santos_Resume.pdf; do
+            base64 -w 3200 "$image" | sed "s|^|RENDER_$(basename "$image") |"
+          done
       - run: node tests/browser.mjs

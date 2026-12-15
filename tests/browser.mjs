@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } })
 let browser
 try {
-  browser = await chromium.launch()
+  browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage({ baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce' })
   page.setDefaultTimeout(6000)
   const failures = []

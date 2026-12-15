@@ -1,97 +1,94 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Résumé | Enmanuel De Los Santos Cruz</title>
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <style>
-      :root {
-        color-scheme: dark;
-        color: #f4f7f1;
-        background: #0b1214;
-        font: 1rem/1.5 Inter, system-ui, sans-serif;
-      }
-
-      * { box-sizing: border-box; }
-
-      body {
-        display: grid;
-        grid-template-rows: auto 1fr;
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0;
-      }
-
-      header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: .75rem 1.5rem;
-        padding: .9rem clamp(1rem, 4vw, 3rem);
-        border-bottom: 1px solid #3b5453;
-        background: #111b1d;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(1rem, 3vw, 1.35rem);
-        font-weight: 650;
-      }
-
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .6rem;
-      }
-
-      .actions a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: .55rem .85rem;
-        border: 1px solid #3b5453;
-        color: inherit;
-        font-size: .875rem;
-        font-weight: 650;
-        text-decoration: none;
-      }
-
-      .actions a:hover { border-color: #5be0b6; }
-      .actions a:focus-visible { outline: 2px solid #5be0b6; outline-offset: 3px; }
-
-      .actions .download {
-        border-color: #5be0b6;
-        background: #5be0b6;
-        color: #09231c;
-      }
-
-      .actions .download:hover { background: #83f0cc; }
-
-      main {
-        display: grid;
-        min-height: 16rem;
-      }
-
-      iframe {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: 0;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>Enmanuel De Los Santos Cruz · Résumé</h1>
-      <div class="actions">
-        <a href="./Enmanuel_De_Los_Santos_Resume.pdf">Open PDF</a>
-        <a class="download" href="./Enmanuel_De_Los_Santos_Resume.pdf" download>Download PDF</a>
-      </div>
-    </header>
-    <main>
-      <iframe src="./Enmanuel_De_Los_Santos_Resume.pdf" title="Résumé PDF preview"></iframe>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Enmanuel De Los Santos | Software Engineer Résumé</title>
+  <link rel="icon" href="/favicon.svg">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #14282c; background: #0a1214; font: 16px/1.5 Arial, sans-serif }
+    a { color: #006653; text-underline-offset: .14em }
+    nav, main { margin: auto; max-width: 940px }
+    nav, header, h3, .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .45rem }
+    nav { padding: 1.1rem 0; align-items: center }
+    nav a { display: inline-block; padding: .6rem .8rem; color: #eef8f7; text-decoration: none; font-weight: bold }
+    a:hover { text-decoration: underline }
+    a[download] { border-radius: 6px; background: #7ce9c4; color: #0a1214 }
+    main { background: white; padding: 3.75rem; margin-bottom: 2rem }
+    h1, h2, h3, p { margin: 0 }
+    h1 { font-size: 2rem; letter-spacing: -.04em; line-height: 1.12 }
+    header span { color: #006653; font-size: 1.15em; font-weight: bold }
+    address { display: flex; gap: .25rem 1rem; flex-wrap: wrap; margin-top: .55rem; font-style: normal; font-size: .94em }
+    h2 { color: #006653; font-size: 1.08em; padding-bottom: .15em; border-bottom: 1px solid #9fcabe; letter-spacing: .06em; text-transform: uppercase; margin: 1.25em 0 .45em }
+    h3 { font-size: 1.03em; margin-top: .8em }
+    h3 small, .date { color: #3b5156; font-weight: normal; font-size: .93em }
+    ul { margin: .28em 0 0; padding-left: 1.2em }
+    li + li, p + p { margin-top: .22em }
+    @media screen and (max-width: 800px) {
+      main { padding: 1.6rem 5% }
+      nav { padding: .75rem 2%; font-size: .85rem }
+      h3, .row { display: grid; gap: .15rem }
+      header { display: grid }
+    }
+    @page { size: letter; margin: .47in .55in }
+    @media print {
+      body { font-size: 10.4pt; line-height: 1.33; background: white }
+      nav { display: none }
+      main { padding: 0; margin: 0 }
+      h1 { font-size: 23pt }
+      h2 { margin-top: .85em; font-size: 11.2pt }
+      h3 { margin-top: .48em }
+      address { font-size: 9.6pt; column-gap: 1.1em }
+      a { text-decoration: none }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Résumé actions">
+    <a href="/">← Portfolio</a>
+    <div>
+      <a href="./Enmanuel_De_Los_Santos_Resume.pdf">Open PDF</a>
+      <a href="./Enmanuel_De_Los_Santos_Resume.pdf" download>Download PDF</a>
+    </div>
+  </nav>
+  <main>
+    <header><h1>Enmanuel De Los Santos</h1><span>Software Engineer</span></header>
+    <address>
+      <span>Rexburg, ID</span>
+      <a href="tel:+12083137334">(208) 313-7334</a>
+      <a href="mailto:del20047@byui.edu">del20047@byui.edu</a>
+      <a href="https://enmasantos.dev/">enmasantos.dev</a>
+      <a href="https://www.linkedin.com/in/enmsan/">LinkedIn</a>
+      <a href="https://github.com/EnmaSantos">GitHub</a>
+    </address>
+    <h2>Experience</h2>
+    <h3>Development Specialist · Brigham Young University–Idaho <small>Jan 2026 – Present</small></h3>
+    <ul>
+      <li>Designed and deployed a Canvas dashboard used by 70+ academic coaches to support 1,500+ students through assignment audits, grade history and prioritized follow-up lists.</li>
+      <li>Implemented server-side access controls and built resumable roster, grade and risk jobs with batching, locks and saved checkpoints.</li>
+      <li>Automated Trello setup and review for approximately 375 courses per semester with Google Apps Script, supporting 25 staff members.</li>
+    </ul>
+    <h3>Information Technology Specialist · Brigham Young University–Idaho <small>Sep 2023 – Dec 2025</small></h3>
+    <ul>
+      <li>Built React and C# features for an internal inventory application and integrated campus sign-in. Implemented an ASP.NET Core checkout endpoint that updates stock, balances and purchase records in one transaction.</li>
+      <li>Wrote and maintained course automation code. Set up more than ten 14-week courses per week, exceeding the weekly target by 20%.</li>
+    </ul>
+    <h2>Selected projects</h2>
+    <h3><a href="https://github.com/EnmaSantos/CoachLens">CoachLens</a> <small>JavaScript, IndexedDB</small></h3>
+    <p>Built a public demonstration of the coaching workflow with 20 fictional students and 60 courses. Coaches can check submission windows, review feedback and track grade changes without accessing school systems.</p>
+    <h3><a href="https://github.com/EnmaSantos/vitality_vista">VitalityVista</a> <small>React, TypeScript, Deno, PostgreSQL, Vitest</small></h3>
+    <p>Built a fitness dashboard with authenticated APIs, barcode scanning and import review for duplicate and conflicting readings. Added tests for camera behavior and health imports.</p>
+    <h3><a href="https://github.com/EnmaSantos/vibematch">VibeMatch</a> <small>Next.js, Supabase, SwiftUI, Kotlin</small></h3>
+    <p>Developed a collaborative movie picker with private votes and shared results. Connected web and mobile clients to saved sessions, movie details and US streaming availability.</p>
+    <h3><a href="https://github.com/EnmaSantos/f1-race-predictions">Formula 1 Season Review</a> <small>Python, DuckDB, scikit-learn, Plotly</small></h3>
+    <p>Analyzed 506 driver-weekend records. Adding recent form to a grid-based forecast improved top-ten predictions in 12 of 15 test races and reduced the mean Brier score from 0.1570 to 0.1374.</p>
+    <h2>Education</h2>
+    <div class="row"><strong>Brigham Young University–Idaho</strong><span class="date">Expected December 2026</span></div>
+    <p>B.S. in Software Engineering, Minor in Data Science</p>
+    <h2>Technical skills</h2>
+    <p><strong>Languages &amp; data</strong> &nbsp; TypeScript, JavaScript, C#, Python, SQL, PostgreSQL, SQLite, Swift, Kotlin</p>
+    <p><strong>Frameworks &amp; tools</strong> &nbsp; React, Next.js, ASP.NET Core, FastAPI, Node.js, Vitest, pytest, GitHub Actions, Nginx</p>
+  </main>
+</body>
 </html>
