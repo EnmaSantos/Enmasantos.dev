@@ -1,32 +1,34 @@
 # Enmanuel De Los Santos — portfolio
 
-The source for [enmasantos.dev](https://enmasantos.dev/), a React and TypeScript portfolio focused on web applications, operational tools, and software engineering work. The site is a static Vite app deployed through GitHub Pages.
+[enmasantos.dev](https://enmasantos.dev/) is a React and TypeScript site built with Vite. The homepage and the four case studies under `/work/` have separate HTML entry points, so GitHub Pages can serve each link directly.
 
-## Run locally
+## Development
 
-Use Node.js 24, then:
+Use Node.js 24.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Before publishing:
+## Verification
 
 ```bash
-npm run build
 npm run lint
+npm run build
+npm install --no-save --ignore-scripts playwright@1.56.1
+node tests/browser.mjs
 ```
 
-Pushes to `main` trigger `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to GitHub Pages. The custom domain is set in `public/CNAME`.
+The browser suite uses installed Google Chrome and starts its own Vite preview on port 4173. It checks the built site at multiple widths, follows internal links, exercises keyboard navigation, opens a fictional CoachLens record, and tests the report tabs, chart resizing, explorer and legend. Branch pushes and pull requests to `main` run these checks in GitHub Actions.
+
+Pushes to `main` trigger `.github/workflows/deploy.yml`, which publishes `dist/` to GitHub Pages. The domain is set in `public/CNAME`.
 
 ## Content maintenance
 
-- Project descriptions, status labels, and links are in `src/App.tsx`.
-- Featured images are in `public/project-media/`. The VitalityVista dashboard uses representative demo data. The Kairo recording screen is a screenshot from its public repository. The VibeMatch graphic is an illustration of its interface, not a screenshot.
-- The social preview is `public/og-card.png`.
-- The downloadable PDF is `public/Enmanuel_De_Los_Santos_Resume.pdf`.
-- The interactive 2026 F1 Season Case Study report is published statically at `public/f1-2026/index.html` (`/f1-2026/`).
-- See `CONTENT_EVIDENCE.md` for source revisions, verified facts, and open verification items.
-
-When updating a project, check its current branch and implementation before changing its public claims. Keep production Coaching Audits details separate from the sanitized CoachLens repository.
+- Edit the biography and employment history in `src/App.tsx`. Project descriptions, case studies, links and contact details are in `src/projects.ts`. Keep page metadata in `index.html` and `work/*/index.html` in sync.
+- Edit `public/resume.html` and run `node scripts/resume.mjs` with Playwright and Chrome to refresh the public PDF. Check the contact address in both the résumé and the site before rebuilding.
+- Run `node scripts/capture.mjs` with Playwright and Chrome to update the CoachLens and VibeMatch screenshots in `public/project-media/`. It uses a fictional local student and the public VibeMatch landing page. The earlier VibeMatch design frames live separately in `public/case-studies/vibematch/`.
+- The CoachLens demo in `public/coachlens-demo/` comes from the public demo directory, with a link back to the case study. Use fictional records only.
+- The interactive F1 report at `public/f1-2026/index.html` bundles its data and Plotly. Keep the portfolio navigation, responsive chart handling and keyboard controls when updating the report. The homepage chart in `src/Work.tsx` uses the same points gap.
+- See [CONTENT_EVIDENCE.md](CONTENT_EVIDENCE.md) for the source revisions and the scope of each claim.
